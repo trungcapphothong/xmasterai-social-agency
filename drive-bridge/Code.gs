@@ -21,7 +21,8 @@
 const DEFAULT_ROOT_FOLDER_ID = '1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g';
 const OWNER_EMAIL = 'trungcapphothong@gmail.com';
 const SERVICE_NAME = 'XMasterAI-TMD-Drive-Bridge';
-const SERVICE_VERSION = '2.0.0';
+const SERVICE_VERSION = '2.1.0';
+const NOTEBOOK_LOG_TAB = 'Notebook_Sync_Log';
 
 const STANDARD_FOLDERS = [
   '00_Quan_Tri_He_Thong',
@@ -47,9 +48,16 @@ const ALLOWED_EXTENSIONS = {
 };
 
 /**
+ * Lấy token xác thực từ Script Properties (hỗ trợ cả API_TOKEN và AGENCY_API_TOKEN).
+ */
+function getConfiguredToken_(props) {
+  return String(props.getProperty('API_TOKEN') || props.getProperty('AGENCY_API_TOKEN') || '').trim();
+}
+
+/**
  * Hàm chạy 1 lần trong Apps Script Editor để:
  * - Khởi tạo đủ 6 thư mục chuẩn + 4 thư mục con nền tảng trong Root Folder.
- * - Tự động tạo Google Sheet nhật ký xuất bản trong 00_Quan_Tri_He_Thong và lưu LOG_SHEET_ID.
+ * - Tự động tạo Google Sheet nhật ký xuất bản trong 00_Quan_Tri_He_Thong (gồm tab Notebook_Sync_Log) và lưu LOG_SHEET_ID.
  */
 function setupAgencyWorkspace() {
   const props = PropertiesService.getScriptProperties();
@@ -82,17 +90,21 @@ function setupAgencyWorkspace() {
         'Liên kết Drive',
       ]);
       sheet.setFrozenRows(1);
-      const nbSheet = ss.insertSheet('Notebook_Sync_Log');
+
+      const nbSheet = ss.insertSheet(NOTEBOOK_LOG_TAB);
       nbSheet.appendRow([
-        'Thời gian (ISO)',
-        'Thư mục nguồn',
-        'Tên Notebook (.ipynb)',
-        'File ID',
+        'timestamp',
+        'accountEmail',
+        'rootFolderId',
+        'folder',
+        'fileName',
+        'mimeType',
+        'fileId',
         'webViewLink',
-        'colabUrl',
-        'Trạng thái',
+        'status',
       ]);
       nbSheet.setFrozenRows(1);
+
       const file = DriveApp.getFileById(ss.getId());
       file.moveTo(adminFolder);
       logSheetId = ss.getId();
@@ -103,10 +115,12 @@ function setupAgencyWorkspace() {
   const summary = {
     ok: true,
     service: SERVICE_NAME,
+    version: SERVICE_VERSION,
+    accountEmail: OWNER_EMAIL,
     rootFolderId: rootId,
     logSheetId: logSheetId,
     folders: folderMap,
-    hasApiToken: Boolean(props.getProperty('AGENCY_API_TOKEN')),
+    hasApiToken: Boolean(getConfiguredToken_(props)),
     timestamp: new Date().toISOString(),
   };
   Logger.log(JSON.stringify(summary, null, 2));
@@ -114,7 +128,191 @@ function setupAgencyWorkspace() {
 }
 
 /**
- * Tìm tệp .ipynb mới nhất trong thư mục 00_Quan_Tri_He_Thong và chuẩn hóa colabUrl.
+ * Chuẩn hóa tên cột header hàng 1 để ánh xạ linh hoạt kể cả khi thay đổi thứ tự cột.
+ */
+function buildHeaderColumnMap_(headerRow) {
+  const aliases = {
+    timestamp: ['timestamp', 'time', 'syncedat', 'modifiedtime', 'thoigian', 'thoigianiso'],
+    accountEmail: ['accountemail', 'account', 'email', 'taikhoan'],
+    rootFolderId: ['rootfolderid', 'rootid', 'driverootfolderid'],
+    folder: ['folder', 'sourcefolder', 'targetfolder', 'thumuc', 'thumucnguon', 'thumucdich'],
+    fileName: ['filename', 'name', 'tenfile', 'tentep', 'tennotebook', 'tennotebookipynb'],
+    mimeType: ['mimetype', 'mime', 'type'],
+    fileId: ['fileid', 'id'],
+    webViewLink: ['webviewlink', 'url', 'drivelink', 'link', 'lienketdrive'],
+    status: ['status', 'trangthai', 'syncstatus'],
+  };
+
+  const map = {};
+  for (let col = 0; col < headerRow.length; col++) {
+    const raw = String(headerRow[col] || '').trim().toLowerCase();
+    const norm = raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z0-9]/g, '');
+    Object.keys(aliases).forEach(function (canonical) {
+      if (map[canonical] === undefined && aliases[canonical].indexOf(norm) !== -1) {
+        map[canonical] = col;
+      }
+    });
+  }
+  return map;
+}
+
+function parseTimestampMs_(val) {
+  if (val instanceof Date) return val.getTime();
+  const s = String(val || '').trim();
+  if (!s) return 0;
+  const parsed = Date.parse(s);
+  return isNaN(parsed) ? 0 : parsed;
+}
+
+/**
+ * Đọc danh sách bản ghi .ipynb từ tab Notebook_Sync_Log trong LOG_SHEET_ID.
+ * - Hỗ trợ lọc theo folder (mặc định 00_Quan_Tri_He_Thong, hoặc 'all' để lấy mọi thư mục).
+ * - Ưu tiên bản ghi có status = SYNC_PASS, sắp xếp mới nhất lên đầu.
+ * - Xử lý gọn khi thiếu LOG_SHEET_ID, thiếu tab hoặc không có bản ghi .ipynb.
+ */
+function readLatestNotebooksFromSheet_(props, folderFilter, limit) {
+  const sheetId = String(props.getProperty('LOG_SHEET_ID') || '').trim();
+  const safeLimit = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
+  const targetFolder = String(folderFilter || '00_Quan_Tri_He_Thong').trim();
+  const matchAllFolders = targetFolder.toLowerCase() === 'all' || targetFolder === '*';
+
+  if (!sheetId) {
+    return {
+      source: NOTEBOOK_LOG_TAB,
+      logSheetConfigured: false,
+      folder: targetFolder,
+      limit: safeLimit,
+      totalMatched: 0,
+      latest: null,
+      items: [],
+    };
+  }
+
+  let ss;
+  try {
+    ss = SpreadsheetApp.openById(sheetId);
+  } catch (err) {
+    return {
+      source: NOTEBOOK_LOG_TAB,
+      logSheetConfigured: false,
+      folder: targetFolder,
+      limit: safeLimit,
+      totalMatched: 0,
+      latest: null,
+      items: [],
+      note: 'Không mở được LOG_SHEET_ID: ' + String(err),
+    };
+  }
+
+  const sheet = ss.getSheetByName(NOTEBOOK_LOG_TAB);
+  if (!sheet) {
+    return {
+      source: NOTEBOOK_LOG_TAB,
+      logSheetConfigured: true,
+      folder: targetFolder,
+      limit: safeLimit,
+      totalMatched: 0,
+      latest: null,
+      items: [],
+    };
+  }
+
+  const values = sheet.getDataRange().getValues();
+  if (!values || values.length <= 1) {
+    return {
+      source: NOTEBOOK_LOG_TAB,
+      logSheetConfigured: true,
+      folder: targetFolder,
+      limit: safeLimit,
+      totalMatched: 0,
+      latest: null,
+      items: [],
+    };
+  }
+
+  const colMap = buildHeaderColumnMap_(values[0]);
+  const getCell = function (row, key) {
+    const idx = colMap[key];
+    return idx !== undefined && idx < row.length ? row[idx] : '';
+  };
+
+  const matched = [];
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    const fileName = String(getCell(row, 'fileName') || '').trim();
+    const mimeType = String(getCell(row, 'mimeType') || '').trim();
+    const fileId = String(getCell(row, 'fileId') || '').trim();
+    const folder = String(getCell(row, 'folder') || '').trim();
+    const status = String(getCell(row, 'status') || '').trim();
+
+    const isIpynb =
+      fileName.toLowerCase().endsWith('.ipynb') ||
+      mimeType.toLowerCase().indexOf('ipynb') !== -1 ||
+      mimeType.toLowerCase().indexOf('colaboratory') !== -1;
+
+    if (!isIpynb || !fileId) continue;
+
+    if (!matchAllFolders) {
+      const folderNorm = folder.replace(/^\/+|\/+$/g, '');
+      const filterNorm = targetFolder.replace(/^\/+|\/+$/g, '');
+      if (folderNorm !== filterNorm && folderNorm.indexOf(filterNorm + '/') !== 0) {
+        continue;
+      }
+    }
+
+    const rawTs = getCell(row, 'timestamp');
+    const tsIso = rawTs instanceof Date ? rawTs.toISOString() : String(rawTs || '').trim();
+    const webViewLink =
+      String(getCell(row, 'webViewLink') || '').trim() ||
+      'https://drive.google.com/file/d/' + fileId + '/view';
+
+    matched.push({
+      _rowIndex: r,
+      _tsMs: parseTimestampMs_(rawTs),
+      _isSyncPass: status.toUpperCase() === 'SYNC_PASS',
+      record: {
+        timestamp: tsIso,
+        accountEmail: String(getCell(row, 'accountEmail') || OWNER_EMAIL).trim(),
+        rootFolderId: String(getCell(row, 'rootFolderId') || DEFAULT_ROOT_FOLDER_ID).trim(),
+        folder: folder || '00_Quan_Tri_He_Thong',
+        fileName: fileName,
+        mimeType: mimeType || 'application/vnd.google.colaboratory',
+        fileId: fileId,
+        webViewLink: webViewLink,
+        colabUrl: 'https://colab.research.google.com/drive/' + fileId + '?usp=sharing',
+        status: status,
+      },
+    });
+  }
+
+  // Ưu tiên SYNC_PASS, sau đó mới nhất theo timestamp (và vị trí dòng lớn hơn khi trùng thời gian)
+  matched.sort(function (a, b) {
+    if (a._isSyncPass !== b._isSyncPass) return a._isSyncPass ? -1 : 1;
+    if (b._tsMs !== a._tsMs) return b._tsMs - a._tsMs;
+    return b._rowIndex - a._rowIndex;
+  });
+
+  const items = matched.slice(0, safeLimit).map(function (entry) {
+    return entry.record;
+  });
+
+  return {
+    source: NOTEBOOK_LOG_TAB,
+    logSheetConfigured: true,
+    folder: targetFolder,
+    limit: safeLimit,
+    totalMatched: matched.length,
+    latest: items.length > 0 ? items[0] : null,
+    items: items,
+  };
+}
+
+/**
+ * Tìm tệp .ipynb mới nhất trong thư mục 00_Quan_Tri_He_Thong (dùng tham khảo cho healthcheck).
  */
 function findLatestNotebookInAdmin_(rootFolder) {
   const adminIt = rootFolder.getFoldersByName('00_Quan_Tri_He_Thong');
@@ -142,21 +340,69 @@ function findLatestNotebookInAdmin_(rootFolder) {
     webViewLink: latest.getUrl(),
     colabUrl: 'https://colab.research.google.com/drive/' + fid + '?usp=sharing',
     modifiedTime: latest.getLastUpdated().toISOString(),
-    sourceFolder: '00_Quan_Tri_He_Thong',
-    logSheetTab: 'Notebook_Sync_Log',
+    folder: '00_Quan_Tri_He_Thong',
+    logSheetTab: NOTEBOOK_LOG_TAB,
   };
 }
 
 /**
- * GET Endpoint: Kiểm tra trạng thái hoạt động (Healthcheck) và trả về latestNotebook trong 00_Quan_Tri_He_Thong.
- * Không tiết lộ token bí mật.
+ * GET Endpoint:
+ * - Mặc định / action=health: trả về healthcheck chuẩn (ok, service, rootFolderId, accountEmail).
+ * - action=latest_notebook hoặc type=ipynb: đọc bản ghi .ipynb mới nhất từ tab Notebook_Sync_Log.
+ * Không bao giờ tiết lộ token bí mật.
  */
 function doGet(e) {
   try {
     const props = PropertiesService.getScriptProperties();
-    const rootId = (e && e.parameter && e.parameter.folderId) || props.getProperty('ROOT_FOLDER_ID') || DEFAULT_ROOT_FOLDER_ID;
-    const rootFolder = DriveApp.getFolderById(rootId);
+    const params = (e && e.parameter) ? e.parameter : {};
+    const action = String(params.action || '').trim().toLowerCase();
+    const type = String(params.type || '').trim().toLowerCase();
+    const rootId = String(params.folderId || props.getProperty('ROOT_FOLDER_ID') || DEFAULT_ROOT_FOLDER_ID).trim();
+    const configuredToken = getConfiguredToken_(props);
 
+    // Chế độ truy vấn bản ghi .ipynb mới nhất từ tab Notebook_Sync_Log
+    if (action === 'latest_notebook' || type === 'ipynb') {
+      const requireToken =
+        String(params.require_token || '').trim() === '1' ||
+        String(params.require_token || '').trim().toLowerCase() === 'true';
+      const providedToken = String(params.token || '').trim();
+
+      if (configuredToken && (requireToken || providedToken !== '')) {
+        if (!providedToken || providedToken !== configuredToken) {
+          return buildJsonResponse_({
+            ok: false,
+            error: 'Xác thực thất bại (401): Token không hợp lệ.',
+            timestamp: new Date().toISOString(),
+          });
+        }
+      }
+
+      const rawFolder = String(params.folder || '00_Quan_Tri_He_Thong').trim();
+      const folderFilter =
+        rawFolder.toLowerCase() === 'all' || STANDARD_FOLDERS.indexOf(rawFolder) !== -1
+          ? rawFolder
+          : '00_Quan_Tri_He_Thong';
+
+      const result = readLatestNotebooksFromSheet_(props, folderFilter, params.limit);
+      return buildJsonResponse_({
+        ok: true,
+        service: SERVICE_NAME,
+        version: SERVICE_VERSION,
+        action: 'latest_notebook',
+        accountEmail: OWNER_EMAIL,
+        rootFolderId: rootId,
+        source: result.source,
+        folder: result.folder,
+        limit: result.limit,
+        totalMatched: result.totalMatched,
+        latest: result.latest,
+        items: result.items,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    // Chế độ Healthcheck mặc định (không tham số hoặc action=health)
+    const rootFolder = DriveApp.getFolderById(rootId);
     const existingFolders = [];
     const it = rootFolder.getFolders();
     while (it.hasNext()) {
@@ -170,6 +416,7 @@ function doGet(e) {
       ok: true,
       service: SERVICE_NAME,
       version: SERVICE_VERSION,
+      accountEmail: OWNER_EMAIL,
       account: OWNER_EMAIL,
       rootFolderId: rootId,
       rootFolderName: rootFolder.getName(),
@@ -177,13 +424,13 @@ function doGet(e) {
       foldersFound: existingFolders.length,
       latestNotebook: latestNotebook,
       logSheetConfigured: Boolean(props.getProperty('LOG_SHEET_ID')),
-      tokenConfigured: Boolean(props.getProperty('AGENCY_API_TOKEN')),
+      tokenConfigured: Boolean(configuredToken),
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
     return buildJsonResponse_({
       ok: false,
-      error: 'Healthcheck thất bại: ' + String(err),
+      error: 'Lỗi xử lý doGet: ' + String(err),
       timestamp: new Date().toISOString(),
     });
   }
@@ -201,12 +448,12 @@ function doPost(e) {
 
     const payload = JSON.parse(e.postData.contents);
     const props = PropertiesService.getScriptProperties();
-    const expectedToken = (props.getProperty('AGENCY_API_TOKEN') || '').trim();
+    const expectedToken = getConfiguredToken_(props);
 
     if (!expectedToken) {
       return buildJsonResponse_({
         ok: false,
-        error: 'Chưa cấu hình AGENCY_API_TOKEN trong Script Properties của Apps Script.',
+        error: 'Chưa cấu hình API_TOKEN / AGENCY_API_TOKEN trong Script Properties của Apps Script.',
       });
     }
 

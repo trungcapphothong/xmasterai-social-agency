@@ -115,11 +115,13 @@ def _resolve_from_apps_script(webhook_url: str, root_folder_id: str) -> Optional
         return None
     try:
         sep = "&" if "?" in webhook_url else "?"
-        url = f"{webhook_url}{sep}action=latest_notebook&folderId={root_folder_id}"
+        url = f"{webhook_url}{sep}action=latest_notebook&folder={DEFAULT_ADMIN_FOLDER_NAME}&folderId={root_folder_id}"
         resp = requests.get(url, timeout=25)
         resp.raise_for_status()
         data = resp.json()
-        nb = data.get("latestNotebook") or data
+        nb = data.get("latest") or data.get("latestNotebook") or data
+        if not isinstance(nb, dict):
+            return None
         fid = str(nb.get("fileId") or nb.get("id") or "").strip()
         if not fid:
             return None
@@ -129,7 +131,7 @@ def _resolve_from_apps_script(webhook_url: str, root_folder_id: str) -> Optional
             "fileName": nb.get("fileName") or nb.get("name") or "",
             "webViewLink": nb.get("webViewLink") or nb.get("url") or f"https://colab.research.google.com/drive/{fid}",
             "colabUrl": normalize_colab_url(fid),
-            "modifiedTime": nb.get("modifiedTime", datetime.now(timezone.utc).isoformat()),
+            "modifiedTime": nb.get("modifiedTime") or nb.get("timestamp") or datetime.now(timezone.utc).isoformat(),
             "logSheetTab": LOG_SHEET_TAB,
         }
     except Exception:
