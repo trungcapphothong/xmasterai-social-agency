@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thaydiep.pro/schemas/xmasterai-social-agency-output.schema.json",
+  "title": "XMasterAI TMĐ — 5-Agent Social Media Pipeline Output Schema",
+  "description": "JSON Schema chuẩn hóa và kiểm định dữ liệu đầu ra của hệ thống 5 tác tử AI (Strategist, Scriptwriter, Production, Compliance, Archivist).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "strategist",
+    "scriptwriter",
+    "production",
+    "compliance",
+    "archivist"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["content_id", "generated_at", "platform", "topic", "engine_mode", "brand"],
+      "properties": {
+        "content_id": { "type": "string", "minLength": 4 },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "platform": {
+          "type": "string",
+          "enum": ["YouTube", "TikTok", "Facebook Reels", "Shopee Video"]
+        },
+        "topic": { "type": "string", "minLength": 3 },
+        "engine_mode": {
+          "type": "string",
+          "enum": ["gemini_api", "offline_template"]
+        },
+        "brand": { "type": "string" }
+      }
+    },
+    "strategist": {
+      "type": "object",
+      "required": [
+        "pillar",
+        "search_intent",
+        "primary_keyword",
+        "secondary_keywords",
+        "target_audience",
+        "hook_angle",
+        "monetization_path",
+        "content_calendar_slot"
+      ],
+      "properties": {
+        "pillar": {
+          "type": "string",
+          "enum": [
+            "Giá trị / Giáo dục (AI, Tin học, STEM, Đời sống)",
+            "Truyền cảm hứng (Thực học - Thực hành)",
+            "Chuyển đổi (Affiliate / Sản phẩm số)"
+          ]
+        },
+        "search_intent": {
+          "type": "string",
+          "enum": ["Informational", "Inspirational", "Commercial", "Transactional"]
+        },
+        "primary_keyword": { "type": "string", "minLength": 2 },
+        "secondary_keywords": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 2 }
+        },
+        "target_audience": { "type": "string", "minLength": 5 },
+        "hook_angle": { "type": "string", "minLength": 8 },
+        "monetization_path": { "type": "string", "minLength": 3 },
+        "content_calendar_slot": { "type": "string", "minLength": 3 }
+      }
+    },
+    "scriptwriter": {
+      "type": "object",
+      "required": [
+        "video_format",
+        "duration_seconds",
+        "hook_3s",
+        "sections",
+        "full_voiceover",
+        "cta",
+        "seo"
+      ],
+      "properties": {
+        "video_format": { "type": "string", "enum": ["9:16", "16:9"] },
+        "duration_seconds": { "type": "integer", "minimum": 15, "maximum": 1200 },
+        "hook_3s": { "type": "string", "minLength": 8 },
+        "sections": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["name", "time_range", "voiceover", "visual_cue", "on_screen_text"],
+            "properties": {
+              "name": { "type": "string", "minLength": 2 },
+              "time_range": { "type": "string", "minLength": 5 },
+              "voiceover": { "type": "string", "minLength": 5 },
+              "visual_cue": { "type": "string", "minLength": 5 },
+              "on_screen_text": { "type": "string", "minLength": 2 }
+            }
+          }
+        },
+        "full_voiceover": { "type": "string", "minLength": 20 },
+        "cta": { "type": "string", "minLength": 5 },
+        "seo": {
+          "type": "object",
+          "required": [
+            "ctr_titles",
+            "selected_title",
+            "description",
+            "tags",
+            "tags_char_count",
+            "hashtags",
+            "thumbnail_concept",
+            "pinned_comment"
+          ],
+          "properties": {
+            "ctr_titles": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 5 }
+            },
+            "selected_title": { "type": "string", "minLength": 5 },
+            "description": { "type": "string", "minLength": 20 },
+            "tags": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "string", "minLength": 2 }
+            },
+            "tags_char_count": { "type": "integer", "minimum": 0, "maximum": 500 },
+            "hashtags": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "pattern": "^#" }
+            },
+            "thumbnail_concept": { "type": "string", "minLength": 10 },
+            "pinned_comment": { "type": "string", "minLength": 5 }
+          }
+        }
+      }
+    },
+    "production": {
+      "type": "object",
+      "required": [
+        "offload_target",
+        "tts_voice",
+        "tts_rate",
+        "subtitle_formats",
+        "ffmpeg_profile",
+        "bgm_volume_ratio",
+        "scene_prompts",
+        "n8n_job_payload"
+      ],
+      "properties": {
+        "offload_target": {
+          "type": "string",
+          "enum": ["n8n_cloud_or_ubuntu_server", "ubuntu_home_server_cli"]
+        },
+        "tts_voice": { "type": "string" },
+        "tts_rate": { "type": "string" },
+        "subtitle_formats": {
+          "type": "array",
+          "items": { "type": "string", "enum": [".SRT", ".ASS"] }
+        },
+        "ffmpeg_profile": {
+          "type": "object",
+          "required": ["encoder_priority", "resolution", "fps", "audio_loudnorm"],
+          "properties": {
+            "encoder_priority": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "resolution": { "type": "string" },
+            "fps": { "type": "integer" },
+            "audio_loudnorm": { "type": "string" }
+          }
+        },
+        "bgm_volume_ratio": { "type": "number", "minimum": 0.05, "maximum": 0.15 },
+        "scene_prompts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "n8n_job_payload": { "type": "object" }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "required": [
+        "status",
+        "approved",
+        "risk_score",
+        "affiliate_required",
+        "affiliate_disclosed",
+        "disclosure_text",
+        "disclosure_hashtags",
+        "issues",
+        "tax_note"
+      ],
+      "properties": {
+        "status": { "type": "string", "enum": ["PASS", "WARN", "BLOCKED"] },
+        "approved": { "type": "boolean" },
+        "risk_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "affiliate_required": { "type": "boolean" },
+        "affiliate_disclosed": { "type": "boolean" },
+        "affiliate_product": {
+          "type": ["object", "null"],
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "network": { "type": "string" },
+            "url": { "type": "string" }
+          }
+        },
+        "disclosure_text": { "type": "string" },
+        "disclosure_hashtags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["severity", "category", "message", "recommendation"],
+            "properties": {
+              "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+              "category": { "type": "string" },
+              "message": { "type": "string" },
+              "recommendation": { "type": "string" }
+            }
+          }
+        },
+        "tax_note": { "type": "string" }
+      }
+    },
+    "archivist": {
+      "type": "object",
+      "required": ["root_folder_id", "content_id", "file_slug", "files_to_sync"],
+      "properties": {
+        "root_folder_id": { "type": "string", "minLength": 10 },
+        "content_id": { "type": "string", "minLength": 4 },
+        "file_slug": { "type": "string", "minLength": 2 },
+        "files_to_sync": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["folder", "fileName", "mimeType"],
+            "properties": {
+              "folder": {
+                "type": "string",
+                "enum": [
+                  "00_Quan_Tri_He_Thong",
+                  "01_Ke_Hoach_Va_SEO",
+                  "02_Kich_Ban_Va_Content",
+                  "03_Media_Va_Video_Output",
+                  "04_Affiliate_Va_Kiem_Tien",
+                  "05_Thong_Ke_Va_Phan_Tich"
+                ]
+              },
+              "subfolder": { "type": "string" },
+              "fileName": { "type": "string" },
+              "mimeType": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

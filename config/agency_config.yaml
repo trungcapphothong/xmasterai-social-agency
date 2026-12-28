@@ -1,0 +1,105 @@
+# ==============================================================================
+# XMasterAI TMĐ — Social Media Agency Agent Master Configuration
+# Chủ sở hữu: Thầy Trương Minh Điệp (trungcapphothong@gmail.com)
+# ==============================================================================
+
+brand:
+  name: "XMasterAI TMĐ"
+  owner: "Thầy Trương Minh Điệp"
+  slogan: "Con đường làm chủ. Thực học - Thực hành AI mở rộng."
+  email: "trungcapphothong@gmail.com"
+  ecosystem_urls:
+    - "https://thaydiep.pro"
+    - "https://montinhoc.vercel.app"
+    - "https://diemdanh-thaydiep.vercel.app"
+    - "https://caulacbotinhoc.vercel.app"
+    - "https://lopdiemdanh.vercel.app"
+  tone_of_voice:
+    - "Thực chiến, gần gũi, dễ hiểu như thầy giáo hướng dẫn trực tiếp"
+    - "Minh bạch, có căn cứ khoa học/kỹ thuật, tuyệt đối không phóng đại thu nhập"
+    - "Khuyến khích tự chủ công nghệ (Linux, mã nguồn mở, AI có trách nhiệm)"
+  prompt_standard: "R-C-D-S-O (Role - Context - Data - Standard - Output)"
+
+google_drive:
+  account: "trungcapphothong@gmail.com"
+  root_folder_id: "1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g"
+  root_folder_url: "https://drive.google.com/drive/folders/1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g"
+  backend: "gdrive_cli"  # gdrive_cli | google_api | gas_webapp | local_only
+  folders:
+    admin: "00_Quan_Tri_He_Thong"
+    planning_seo: "01_Ke_Hoach_Va_SEO"
+    scripts_content: "02_Kich_Ban_Va_Content"
+    media_output: "03_Media_Va_Video_Output"
+    affiliate_monetization: "04_Affiliate_Va_Kiem_Tien"
+    analytics: "05_Thong_Ke_Va_Phan_Tich"
+  platform_subfolders:
+    - "YouTube"
+    - "TikTok"
+    - "Facebook_Reels"
+    - "Shopee_Video"
+
+content_strategy:
+  calendar_days: 30
+  platforms:
+    - "YouTube Shorts"
+    - "YouTube Long"
+    - "TikTok"
+    - "Facebook Reels"
+    - "Shopee Video"
+  pillars:
+    gia_tri_giao_duc:
+      label: "Giá trị / Giáo dục (AI, Tin học, STEM, Đời sống)"
+      ratio: 0.50
+      target_outcomes: ["Save", "Share", "Watch Time", "Authority"]
+    truyen_cam_hung:
+      label: "Truyền cảm hứng (Thực học - Thực hành, Chuyển đổi số)"
+      ratio: 0.30
+      target_outcomes: ["Follow", "Comment", "Brand Trust"]
+    chuyen_doi:
+      label: "Chuyển đổi (Affiliate học cụ/công nghệ & Sản phẩm số XMasterAI)"
+      ratio: 0.20
+      target_outcomes: ["CTR Link", "Affiliate Order", "Lead thaydiep.pro"]
+
+seo:
+  max_tags_chars: 500
+  hook_duration_seconds: 3
+  short_min_seconds: 30
+  short_max_seconds: 90
+  long_min_minutes: 8
+  long_max_minutes: 15
+
+production:
+  tts_voice_male: "vi-VN-NamMinhNeural"
+  tts_voice_female: "vi-VN-HoaiMyNeural"
+  tts_rate: "+4%"
+  subtitle_engine: "auto"  # auto (faster-whisper -> edge-tts word boundary -> fallback)
+  video:
+    short_resolution: [1080, 1920]
+    long_resolution: [1920, 1080]
+    fps: 30
+    encoder_priority: ["h264_nvenc", "h264_vaapi", "libx264"]
+    crf: 23
+    preset: "medium"
+    audio_bitrate: "192k"
+    bgm_volume: 0.10        # ~10% volume để không át giọng đọc và tránh vỡ tiếng
+    loudnorm_target_i: -16  # Chuẩn độ lớn âm thanh mạng xã hội (-16 LUFS)
+
+compliance:
+  require_affiliate_disclosure: true
+  disclosure_text_vi: "Lưu ý minh bạch: Một số đường link bên dưới là liên kết tiếp thị (Affiliate). Khi bạn mua hàng qua link, kênh có thể nhận hoa hồng nhỏ để duy trì sản xuất nội dung miễn phí mà bạn không tốn thêm bất kỳ chi phí nào."
+  disclosure_hashtags: ["#QuangCao", "#TiepThiLienKet", "#XMasterAITMD"]
+  mmo_scam_red_flags:
+    - "cam kết thu nhập"
+    - "kiếm tiền thụ động 100%"
+    - "không cần làm gì vẫn có tiền"
+    - "làm giàu sau 1 đêm"
+    - "nhân đôi tài khoản"
+    - "thu nhập trăm triệu mỗi tuần không cần kỹ năng"
+    - "chắc chắn 100% giàu"
+    - "bí mật nhà cái"
+    - "lách bản quyền"
+    - "tool buff view"
+    - "hack follow"
+    - "bẻ khóa phần mềm"
+    - "crack bản quyền"
+  tax_withholding_rate_personal: 0.10  # 10% khấu trừ tại nguồn đối với thu nhập vãng lai >= 2 triệu/lần tại VN

@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "name": "XMasterAI TMĐ — Faceless Scene Generator (Flux / SDXL)",
+    "owner": "Trương Minh Điệp (trungcapphothong@gmail.com)",
+    "aspect_ratios": {
+      "short_9_16": [1080, 1920],
+      "long_16_9": [1920, 1080]
+    },
+    "brand_palette": {
+      "background": "#0B132B",
+      "card": "#1C2541",
+      "accent_cyan": "#00D4FF",
+      "accent_amber": "#FFB703"
+    }
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "widgets_values": ["flux1-schnell-fp8.safetensors"]
+    },
+    {
+      "id": 2,
+      "type": "CLIPTextEncode",
+      "title": "Positive Prompt (XMasterAI Tech Education Style)",
+      "widgets_values": [
+        "Clean modern Vietnamese educational technology workspace, holographic AI flowchart, deep navy #0B132B ambient lighting, glowing electric cyan #00D4FF accents, warm amber #FFB703 highlights, ultra-sharp editorial 3D illustration, no text, no watermark"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "title": "Negative Prompt",
+      "widgets_values": [
+        "watermark, logo, garbled text, low quality, blurry, deformed hands, cluttered background"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "EmptyLatentImage",
+      "widgets_values": [1080, 1920, 1]
+    },
+    {
+      "id": 5,
+      "type": "KSampler",
+      "widgets_values": [20260101, "fixed", 4, 1.0, "euler", "simple", 1.0]
+    },
+    {
+      "id": 6,
+      "type": "VAEDecode"
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "widgets_values": ["XMasterAI_TMD_Scene"]
+    }
+  ]
+}

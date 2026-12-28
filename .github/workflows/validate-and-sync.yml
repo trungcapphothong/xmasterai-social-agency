@@ -1,0 +1,219 @@
+name: XMasterAI Validate & Drive Healthcheck
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      check_drive_webhook:
+        description: "Gọi Healthcheck tới APPS_SCRIPT_WEBHOOK_URL (nếu đã cài GitHub Secret)"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Kiểm tra cấu trúc, JSON/Schema, cú pháp JS/GAS & Bảo mật
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Kiểm tra đầy đủ tệp bắt buộc
+        run: |
+          set -euo pipefail
+          REQUIRED_FILES=(
+            "README.md"
+            ".gitignore"
+            ".env.example"
+            "drive-bridge/Code.gs"
+            "agents/prompts/agency_prompts.json"
+            "agents/schemas/output_schema.json"
+            "apps/web/index.html"
+            "apps/web/styles.css"
+            "apps/web/app.js"
+            "apps/web/vercel.json"
+            "scripts/push_github.sh"
+          )
+          for f in "${REQUIRED_FILES[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "[FAIL] Thiếu tệp bắt buộc: $f"
+              exit 1
+            fi
+            echo "[OK] Tồn tại: $f"
+          done
+
+      - name: Thiết lập Python 3.12 & cài jsonschema
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate JSON, JSON Schema & Dữ liệu mẫu 5 Agent
+        run: |
+          python3 -m pip install --quiet jsonschema
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import jsonschema
+
+          prompts = json.loads(Path("agents/prompts/agency_prompts.json").read_text(encoding="utf-8"))
+          schema = json.loads(Path("agents/schemas/output_schema.json").read_text(encoding="utf-8"))
+          vercel_cfg = json.loads(Path("apps/web/vercel.json").read_text(encoding="utf-8"))
+
+          expected_agents = ["Strategist", "Scriptwriter", "Production", "Compliance", "Archivist"]
+          for name in expected_agents:
+              assert name in prompts["agents"], f"Thiếu agent {name} trong agency_prompts.json"
+              assert len(prompts["agents"][name]["system_prompt"]) >= 80, f"System prompt {name} quá ngắn"
+
+          jsonschema.Draft202012Validator.check_schema(schema)
+          assert "rewrites" in vercel_cfg, "apps/web/vercel.json thiếu rewrites"
+
+          sample_payload = {
+              "meta": {
+                  "content_id": "XMA-YOU-20261228-01",
+                  "generated_at": "2026-12-28T09:00:00Z",
+                  "platform": "YouTube",
+                  "topic": "Công thức Prompt R-C-D-S-O cho giáo viên",
+                  "engine_mode": "offline_template",
+                  "brand": "XMasterAI TMĐ",
+              },
+              "strategist": {
+                  "pillar": "Giá trị / Giáo dục (AI, Tin học, STEM, Đời sống)",
+                  "search_intent": "Informational",
+                  "primary_keyword": "công thức prompt R-C-D-S-O",
+                  "secondary_keywords": ["XMasterAI TMD", "ứng dụng AI dạy học"],
+                  "target_audience": "Giáo viên và học sinh THPT/GDTX",
+                  "hook_angle": "Đừng gõ 1 dòng lệnh cụt lủn nữa!",
+                  "monetization_path": "YouTube YPP + thaydiep.pro",
+                  "content_calendar_slot": "2026-12-28 · YouTube (9:16)",
+              },
+              "scriptwriter": {
+                  "video_format": "9:16",
+                  "duration_seconds": 60,
+                  "hook_3s": "Đừng gõ 1 dòng lệnh cụt lủn nữa!",
+                  "sections": [
+                      {
+                          "name": "Hook",
+                          "time_range": "00:00 - 00:03",
+                          "voiceover": "Đừng gõ 1 dòng lệnh cụt lủn nữa!",
+                          "visual_cue": "Tiêu đề nổi bật Safe Zone",
+                          "on_screen_text": "HOOK 3S",
+                      },
+                      {
+                          "name": "Giá trị",
+                          "time_range": "00:03 - 00:48",
+                          "voiceover": "Áp dụng 5 bước R-C-D-S-O của XMasterAI TMĐ.",
+                          "visual_cue": "Sơ đồ 5 bước",
+                          "on_screen_text": "R-C-D-S-O",
+                      },
+                      {
+                          "name": "CTA",
+                          "time_range": "00:48 - 01:00",
+                          "voiceover": "Truy cập thaydiep.pro để tải mẫu miễn phí.",
+                          "visual_cue": "Logo XMasterAI TMĐ",
+                          "on_screen_text": "THAYDIEP.PRO",
+                      },
+                  ],
+                  "full_voiceover": "Đừng gõ 1 dòng lệnh cụt lủn nữa! Áp dụng 5 bước R-C-D-S-O của XMasterAI TMĐ. Truy cập thaydiep.pro.",
+                  "cta": "Truy cập thaydiep.pro để tải mẫu miễn phí.",
+                  "seo": {
+                      "ctr_titles": ["Công thức Prompt R-C-D-S-O | XMasterAI TMĐ"],
+                      "selected_title": "Công thức Prompt R-C-D-S-O | XMasterAI TMĐ",
+                      "description": "Hướng dẫn thực hành Prompt R-C-D-S-O từ Thầy Trương Minh Điệp (XMasterAI TMĐ).",
+                      "tags": ["prompt R-C-D-S-O", "XMasterAI TMD"],
+                      "tags_char_count": 31,
+                      "hashtags": ["#XMasterAITMD"],
+                      "thumbnail_concept": "Nền tối sâu, tiêu đề tương phản cao R-C-D-S-O",
+                      "pinned_comment": "Tải mẫu miễn phí tại thaydiep.pro!",
+                  },
+              },
+              "production": {
+                  "offload_target": "n8n_cloud_or_ubuntu_server",
+                  "tts_voice": "vi-VN-NamMinhNeural",
+                  "tts_rate": "+4%",
+                  "subtitle_formats": [".SRT", ".ASS"],
+                  "ffmpeg_profile": {
+                      "encoder_priority": ["h264_nvenc", "h264_vaapi", "libx264"],
+                      "resolution": "1080x1920",
+                      "fps": 30,
+                      "audio_loudnorm": "-16 LUFS + alimiter",
+                  },
+                  "bgm_volume_ratio": 0.1,
+                  "scene_prompts": ["Clean modern tech classroom workspace, no watermark"],
+                  "n8n_job_payload": {"job_id": "XMA-YOU-20261228-01"},
+              },
+              "compliance": {
+                  "status": "PASS",
+                  "approved": True,
+                  "risk_score": 0,
+                  "affiliate_required": False,
+                  "affiliate_disclosed": False,
+                  "affiliate_product": None,
+                  "disclosure_text": "",
+                  "disclosure_hashtags": [],
+                  "issues": [],
+                  "tax_note": "Ghi chép doanh thu theo quy định thuế VN.",
+              },
+              "archivist": {
+                  "root_folder_id": "1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g",
+                  "content_id": "XMA-YOU-20261228-01",
+                  "file_slug": "cong_thuc_prompt_r_c_d_s_o",
+                  "files_to_sync": [
+                      {
+                          "folder": "02_Kich_Ban_Va_Content",
+                          "subfolder": "YouTube",
+                          "fileName": "XMA-YOU-20261228-01.md",
+                          "mimeType": "text/markdown",
+                      }
+                  ],
+              },
+          }
+          jsonschema.validate(instance=sample_payload, schema=schema)
+          print("[PASS] Tất cả file JSON & Schema 2020-12 đều hợp lệ.")
+          PY
+
+      - name: Kiểm tra cú pháp JavaScript & Google Apps Script
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Chạy kiểm tra cú pháp apps/web/app.js và drive-bridge/Code.gs
+        run: |
+          node --check apps/web/app.js
+          node -e "const fs = require('fs'); new Function(fs.readFileSync('drive-bridge/Code.gs', 'utf8')); console.log('[PASS] drive-bridge/Code.gs syntax OK');"
+          bash -n scripts/push_github.sh
+
+      - name: Quét bảo mật chặn lọt secret trong repo
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)\.env$|credentials\.json$|token\.json$|client_secret.*\.json$'; then
+            echo "[FAIL] Phát hiện tệp bí mật bị track trong Git!"
+            exit 1
+          fi
+          if git grep -nE 'AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}' -- ':!scripts/push_github.sh' ':!.github/workflows/validate-and-sync.yml'; then
+            echo "[FAIL] Phát hiện API Key nghi ngờ rò rỉ trong mã nguồn!"
+            exit 1
+          fi
+          echo "[PASS] Không phát hiện secret bị rò rỉ."
+
+      - name: Kiểm tra Healthcheck Apps Script Webhook (tùy chọn khi workflow_dispatch)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_drive_webhook == 'true' }}
+        env:
+          APPS_SCRIPT_WEBHOOK_URL: ${{ secrets.APPS_SCRIPT_WEBHOOK_URL }}
+        run: |
+          if [ -z "${APPS_SCRIPT_WEBHOOK_URL}" ]; then
+            echo "[SKIP] Chưa cấu hình secret APPS_SCRIPT_WEBHOOK_URL trong GitHub Repository Settings."
+            exit 0
+          fi
+          BODY=$(curl -fsSL "${APPS_SCRIPT_WEBHOOK_URL}")
+          echo "Phản hồi Healthcheck: ${BODY}"
+          echo "${BODY}" | python3 -c "import sys, json; d=json.load(sys.stdin); assert d.get('ok') is True, d; print('[PASS] Drive Bridge hoạt động bình thường.')"

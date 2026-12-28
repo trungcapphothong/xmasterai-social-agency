@@ -1,0 +1,52 @@
+# ==============================================================================
+# XMasterAI TMĐ — Social Media Agency Agent (.gitignore)
+# Bảo vệ tuyệt đối secret, credentials, token và file media nặng
+# ==============================================================================
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+credentials.json
+client_secret*.json
+service_account*.json
+token.json
+secrets/
+*.pem
+*.key
+
+# Node & Frontend build artifacts
+node_modules/
+.vercel/
+dist/
+build/
+
+# Python virtualenvs & caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Temporary media & local render outputs (chạy trên Ubuntu Server / n8n, không push GitHub)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.srt
+*.ass
+*.vtt
+output/
+tmp/
+logs/
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

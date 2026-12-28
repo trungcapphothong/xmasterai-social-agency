@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xmasterai-social-agency"
+version = "1.0.0"
+description = "Hệ thống Multi-Agent AI xây kênh mạng xã hội đa nền tảng & tích hợp Google Drive — XMasterAI TMĐ"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Trương Minh Điệp (XMasterAI TMĐ)", email = "trungcapphothong@gmail.com" }
+]
+dependencies = [
+    "pydantic>=2.6.0",
+    "PyYAML>=6.0.1",
+    "python-docx>=1.1.0",
+    "Pillow>=10.0.0",
+    "edge-tts>=6.1.12",
+]
+
+[project.optional-dependencies]
+drive-api = [
+    "google-api-python-client>=2.140.0",
+    "google-auth>=2.30.0",
+    "google-auth-oauthlib>=1.2.1",
+]
+whisper = [
+    "faster-whisper>=1.0.3",
+]
+llm = [
+    "google-genai>=1.0.0",
+    "openai>=1.40.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+xmasterai-agency = "xmasterai_agency.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XMasterAI TMĐ — Social Media Agency Agent (5 Tác tử AI + Google Drive)</title>
+  <meta
+    name="description"
+    content="Hệ thống điều phối 5 tác tử AI xây kênh đa nền tảng (YouTube, TikTok, Facebook Reels, Shopee Video), kiểm duyệt rủi ro Affiliate và lưu trực tiếp lên Google Drive — XMasterAI TMĐ."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">XM</div>
+        <div>
+          <h1>XMasterAI TMĐ · Social Agency Agent</h1>
+          <p class="brand-slogan">Con đường làm chủ. Thực học - Thực hành AI mở rộng. · Thầy Trương Minh Điệp</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="connectionStatusBadge" class="status-chip status-neutral">Chưa kiểm tra Drive Bridge</span>
+        <a
+          id="openDriveRootLink"
+          class="btn btn-ghost btn-sm"
+          href="https://drive.google.com/drive/folders/1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Mở thư mục Drive
+        </a>
+        <button id="toggleConfigBtn" type="button" class="btn btn-secondary btn-sm">Cấu hình kết nối</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- Bảng cấu hình kết nối (lưu hoàn toàn trong localStorage) -->
+    <section id="configPanel" class="panel config-panel" aria-label="Cấu hình kết nối hệ thống">
+      <div class="panel-header">
+        <div>
+          <h2>Cấu hình kết nối cục bộ (lưu an toàn trong <code>localStorage</code>)</h2>
+          <p class="muted">
+            Khóa bí mật chỉ lưu trên trình duyệt của thầy, tuyệt đối không commit lên GitHub. Tài khoản đích:
+            <strong>trungcapphothong@gmail.com</strong>.
+          </p>
+        </div>
+        <button id="testBridgeBtn" type="button" class="btn btn-secondary btn-sm">Kiểm tra Healthcheck Drive</button>
+      </div>
+
+      <form id="configForm" class="config-grid">
+        <div class="field">
+          <label for="cfgWebhookUrl">Apps Script Webhook URL (<code>drive-bridge/Code.gs</code>)</label>
+          <input
+            id="cfgWebhookUrl"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="cfgApiToken">API Token xác thực (<code>AGENCY_API_TOKEN</code>)</label>
+          <input
+            id="cfgApiToken"
+            type="password"
+            placeholder="Nhập token đã đặt trong Script Properties"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="cfgDriveFolderId">Google Drive Root Folder ID</label>
+          <input
+            id="cfgDriveFolderId"
+            type="text"
+            value="1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="cfgGeminiKey">Gemini API Key (tùy chọn — bỏ trống sẽ chạy Offline 0đ)</label>
+          <input
+            id="cfgGeminiKey"
+            type="password"
+            placeholder="AIza... (không bắt buộc khi test offline)"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field field-wide">
+          <label for="cfgN8nWebhookUrl">n8n / Ubuntu Home Server Webhook URL (chuyển tác vụ FFmpeg/Whisper/Ollama)</label>
+          <input
+            id="cfgN8nWebhookUrl"
+            type="url"
+            placeholder="https://thaydiep.app.n8n.cloud/webhook/xmasterai-social-render"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="config-actions">
+          <button type="submit" class="btn btn-primary">Lưu cấu hình</button>
+          <button id="clearSecretsBtn" type="button" class="btn btn-ghost">Xóa token khỏi trình duyệt</button>
+          <span id="configSaveHint" class="muted" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Không gian làm việc 2 cột: Nhập liệu & Điều phối | Kết quả 5 Agent + Kiểm duyệt -->
+    <div class="workspace-grid">
+      <!-- Cột trái: Form tạo nội dung & Compliance Check -->
+      <div class="stack">
+        <section class="panel" aria-label="Bảng điều khiển chạy 5 Agent">
+          <div class="panel-header">
+            <div>
+              <h2>1. Điều phối 5 Tác tử AI</h2>
+              <p class="muted">Strategist → Scriptwriter → Production → Compliance → Archivist</p>
+            </div>
+            <span id="engineModeChip" class="status-chip status-info">Chế độ Offline 0đ</span>
+          </div>
+
+          <form id="generatorForm" class="form-stack">
+            <div class="field-row">
+              <div class="field">
+                <label for="inputPlatform">Nền tảng xuất bản</label>
+                <select id="inputPlatform">
+                  <option value="YouTube">YouTube (Shorts / Long)</option>
+                  <option value="TikTok">TikTok (9:16)</option>
+                  <option value="Facebook Reels">Facebook Reels (9:16)</option>
+                  <option value="Shopee Video">Shopee Video (9:16 Affiliate)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="inputFormat">Định dạng video</label>
+                <select id="inputFormat">
+                  <option value="9:16">Video ngắn 9:16 (30s–90s)</option>
+                  <option value="16:9">Video dài 16:9 (8–15 phút)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inputPillar">Trụ cột nội dung (Ma trận 50 / 30 / 20)</label>
+              <select id="inputPillar">
+                <option value="Giá trị / Giáo dục (AI, Tin học, STEM, Đời sống)">
+                  Giá trị / Giáo dục — 50% (AI, Tin học, STEM, Đời sống)
+                </option>
+                <option value="Truyền cảm hứng (Thực học - Thực hành)">
+                  Truyền cảm hứng — 30% (Thực học - Thực hành, Chuyển đổi số)
+                </option>
+                <option value="Chuyển đổi (Affiliate / Sản phẩm số)">
+                  Chuyển đổi — 20% (Affiliate học cụ/thiết bị & Sản phẩm số)
+                </option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="inputTopic">Chủ đề / Ý tưởng video</label>
+              <textarea
+                id="inputTopic"
+                rows="3"
+                placeholder="VD: Công thức Prompt R-C-D-S-O giúp giáo viên soạn Kế hoạch bài dạy CV 5512 nhanh gấp 5 lần"
+                required
+              ></textarea>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="inputAffiliatePreset">Sản phẩm Affiliate / Hệ sinh thái gắn kèm</label>
+                <select id="inputAffiliatePreset">
+                  <option value="NONE">Không gắn link Affiliate (thuần giáo dục)</option>
+                  <option value="AFF-MIC-01">Micro thu âm cài áo lọc ồn (Shopee Affiliate)</option>
+                  <option value="AFF-STEM-02">Bộ Kit STEM IoT ESP32/Arduino (YouTube Shopping)</option>
+                  <option value="AFF-LIGHT-03">Đèn LED kẹp bàn CRI >90 (Shopee Affiliate)</option>
+                  <option value="AFF-KB-05">Bàn phím cơ Silent & Chuột công thái học (Shopee)</option>
+                  <option value="DIG-COURSE-01">Kho tài nguyên XMasterAI TMĐ (thaydiep.pro/ai)</option>
+                </select>
+              </div>
+
+              <div class="field checkbox-field">
+                <label class="checkbox-label">
+                  <input id="inputIncludeDisclosure" type="checkbox" checked />
+                  <span>Tự động gắn nhãn minh bạch quảng cáo (<code>#QuangCao</code> / <code>#TiepThiLienKet</code>)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="runAgentsBtn" type="submit" class="btn btn-primary btn-lg">
+                Chạy 5 Agent ngay
+              </button>
+              <button id="fillSampleBtn" type="button" class="btn btn-ghost">Nạp ví dụ mẫu</button>
+            </div>
+          </form>
+
+          <div class="pipeline-stepper" aria-label="Tiến trình 5 Agent">
+            <div class="step-pill" data-agent="Strategist">1. Strategist</div>
+            <div class="step-pill" data-agent="Scriptwriter">2. Scriptwriter</div>
+            <div class="step-pill" data-agent="Production">3. Production</div>
+            <div class="step-pill" data-agent="Compliance">4. Compliance</div>
+            <div class="step-pill" data-agent="Archivist">5. Archivist</div>
+          </div>
+        </section>
+
+        <!-- Ô Compliance Check độc lập & tương tác trực tiếp -->
+        <section class="panel" aria-label="Kiểm duyệt Compliance và Affiliate">
+          <div class="panel-header">
+            <div>
+              <h2>2. Compliance Check & Kiếm tiền Minh bạch</h2>
+              <p class="muted">Rà soát bản quyền, chống bẫy MMO lừa đảo, giới hạn 500 ký tự Tags & công khai Affiliate</p>
+            </div>
+            <span id="complianceBadge" class="status-chip status-neutral">Chưa kiểm duyệt</span>
+          </div>
+
+          <div id="complianceSummary" class="compliance-box">
+            <p class="muted">Chạy 5 Agent để hệ thống tự động đánh giá rủi ro chính sách và pháp lý Việt Nam.</p>
+          </div>
+
+          <div class="button-row compact-top">
+            <button id="recheckComplianceBtn" type="button" class="btn btn-secondary btn-sm" disabled>
+              Kiểm duyệt lại sau khi sửa
+            </button>
+            <button id="applyDisclosureBtn" type="button" class="btn btn-amber btn-sm" disabled>
+              Bổ sung nhãn công khai Affiliate
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Cột phải: Kết quả chi tiết 5 Agent & Nút Lưu lên Google Drive -->
+      <section class="panel output-panel" aria-label="Kết quả đầu ra 5 Agent">
+        <div class="panel-header">
+          <div>
+            <h2>3. Sản phẩm đầu ra & Đồng bộ Google Drive</h2>
+            <p id="activeContentMeta" class="muted">Chưa có kịch bản nào được tạo trong phiên làm việc này.</p>
+          </div>
+          <div class="button-row">
+            <button id="saveDriveBtn" type="button" class="btn btn-primary" disabled>
+              Lưu lên Google Drive
+            </button>
+            <button id="sendN8nBtn" type="button" class="btn btn-secondary" disabled>
+              Gửi Job Render (n8n)
+            </button>
+          </div>
+        </div>
+
+        <div id="actionFeedback" class="feedback-banner hidden" role="status"></div>
+
+        <!-- Tabs kết quả 5 Agent -->
+        <div class="tabs" role="tablist" aria-label="Chi tiết từng Agent">
+          <button type="button" class="tab-btn active" data-tab="script" role="tab" aria-selected="true">
+            Kịch bản & SEO
+          </button>
+          <button type="button" class="tab-btn" data-tab="strategy" role="tab" aria-selected="false">
+            Chiến lược & Từ khóa
+          </button>
+          <button type="button" class="tab-btn" data-tab="production" role="tab" aria-selected="false">
+            Production / n8n Job
+          </button>
+          <button type="button" class="tab-btn" data-tab="archivist" role="tab" aria-selected="false">
+            Cấu trúc Lưu Drive & JSON
+          </button>
+        </div>
+
+        <!-- Tab 1: Scriptwriter & SEO (cho phép chỉnh sửa trực tiếp trước khi lưu) -->
+        <div id="tab-script" class="tab-pane active">
+          <div class="field">
+            <label for="editTitle">Tiêu đề chuẩn CTR (có thể chỉnh sửa trước khi lưu)</label>
+            <input id="editTitle" type="text" placeholder="Tiêu đề video tối ưu tỷ lệ nhấp..." />
+          </div>
+
+          <div class="field">
+            <label for="editVoiceover">Toàn văn lời bình (Voiceover — chuẩn Hook 3s → Giá trị → CTA)</label>
+            <textarea id="editVoiceover" rows="8" placeholder="Kịch bản lời đọc sẽ hiển thị tại đây..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="editDescription">Mô tả chuẩn SEO + Link Affiliate minh bạch</label>
+            <textarea id="editDescription" rows="7" placeholder="Mô tả SEO và tuyên bố minh bạch Affiliate..."></textarea>
+          </div>
+
+          <div class="field">
+            <div class="label-inline">
+              <label for="editTags">Thẻ Tags YouTube / TikTok (phân cách bằng dấu phẩy)</label>
+              <span id="tagsCounter" class="mono-counter">0 / 500 ký tự</span>
+            </div>
+            <textarea id="editTags" rows="2" placeholder="từ khóa 1, từ khóa 2, XMasterAI TMD..."></textarea>
+          </div>
+
+          <div class="button-row">
+            <button id="downloadMdBtn" type="button" class="btn btn-ghost btn-sm" disabled>Tải tệp .MD</button>
+            <button id="downloadJsonBtn" type="button" class="btn btn-ghost btn-sm" disabled>Tải tệp .JSON</button>
+            <button id="copyScriptBtn" type="button" class="btn btn-ghost btn-sm" disabled>Sao chép kịch bản</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Strategist -->
+        <div id="tab-strategy" class="tab-pane">
+          <div id="strategyView" class="detail-surface">
+            <p class="muted">Kết quả phân tích từ khóa, ý định tìm kiếm và phân bổ trụ cột sẽ hiển thị tại đây.</p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Production / n8n Offload -->
+        <div id="tab-production" class="tab-pane">
+          <div class="notice-strip">
+            <strong>Nguyên tắc Vercel Free:</strong> Không chạy FFmpeg, Faster-Whisper hay Ollama trên Serverless.
+            Web App xuất <code>n8n_job_payload</code> chuẩn để chuyển sang <code>thaydiep.app.n8n.cloud</code> hoặc Ubuntu Home Server.
+          </div>
+          <pre id="productionView" class="code-block">Chưa có đặc tả sản xuất.</pre>
+        </div>
+
+        <!-- Tab 4: Archivist & Full JSON -->
+        <div id="tab-archivist" class="tab-pane">
+          <div id="archivistPlanView" class="detail-surface"></div>
+          <pre id="rawJsonView" class="code-block">Chưa có dữ liệu JSON.</pre>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bảng lịch sử xuất bản -->
+    <section class="panel history-panel" aria-label="Bảng lịch sử xuất bản">
+      <div class="panel-header">
+        <div>
+          <h2>4. Bảng Lịch sử Xuất bản & Đồng bộ Google Drive</h2>
+          <p class="muted">Lưu nhật ký cục bộ và liên kết trực tiếp tới tệp đã ghi trong <code>1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g</code></p>
+        </div>
+        <div class="button-row">
+          <button id="exportHistoryCsvBtn" type="button" class="btn btn-ghost btn-sm">Xuất lịch sử .CSV</button>
+          <button id="clearHistoryBtn" type="button" class="btn btn-ghost btn-sm">Xóa lịch sử cục bộ</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Mã nội dung</th>
+              <th>Nền tảng</th>
+              <th>Chủ đề</th>
+              <th>Compliance</th>
+              <th>Thư mục Drive</th>
+              <th>Trạng thái lưu</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="7" class="empty-cell">Chưa có bản ghi xuất bản nào. Hãy chạy 5 Agent và bấm Lưu lên Google Drive.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>XMasterAI TMĐ · Con đường làm chủ. Thực học - Thực hành AI mở rộng.</span>
+      <span>Tài khoản Drive đích: <code>trungcapphothong@gmail.com</code> · Root ID: <code>1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g</code></span>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
