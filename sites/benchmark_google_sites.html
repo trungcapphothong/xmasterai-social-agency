@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XMasterAI TMĐ — Trang Benchmark &amp; KPI (Google Sites Embed)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-deep: #162033;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-accent: rgba(56, 189, 248, 0.42);
+      --ink-primary: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Thanh điều hướng đồng bộ (Về Home & Mở Colab Gradio) */
+    .sync-nav {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13.5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .nav-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, filter 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--border-accent);
+      color: var(--cyan);
+    }
+
+    .btn-home:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-colab {
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      color: #0f172a;
+      box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-colab:hover {
+      filter: brightness(1.06);
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .meta-bar code {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .sync-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+    }
+
+    .kpi-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Filterable Benchmark Table */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-head h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-control {
+      width: 100%;
+      background: var(--bg-card-deep);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+    }
+
+    .filter-control:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 680px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-card-deep);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-pass {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+
+    .count-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 860px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+    <!-- THANH ĐIỀU HƯỚNG ĐỒNG BỘ (VỀ HOME & MỞ COLAB GRADIO) -->
+    <nav class="sync-nav" aria-label="Điều hướng trang Benchmark XMasterAI TMĐ">
+      <div class="nav-brand">
+        <div class="brand-mark" aria-hidden="true">XM</div>
+        <div>
+          <div class="nav-title">Trang Benchmark &amp; KPI · 05_Thong_Ke_Va_Phan_Tich</div>
+          <div class="nav-sub">Con đường làm chủ. Thực học - Thực hành AI mở rộng.</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <!-- HOME_SITE_URL_START: Thay bằng URL trang Home Google Sites chính thức của thầy (hoặc chạy update_sites_colab_url.py --home-url) -->
+        <a
+          id="btn-back-home"
+          class="btn btn-home"
+          href="https://sites.google.com/view/xmasterai-social-agency/home"
+          target="_top"
+          rel="noopener"
+        >
+          ← Về Home
+        </a>
+        <!-- HOME_SITE_URL_END -->
+
+        <!-- COLAB_GRADIO_BTN_START -->
+        <a
+          id="btn-open-colab-gradio"
+          class="btn btn-colab"
+          href="https://colab.research.google.com/drive/1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4?usp=sharing"
+          target="_blank"
+          rel="noopener"
+        >
+          Mở Colab Gradio
+        </a>
+        <!-- COLAB_GRADIO_BTN_END -->
+      </div>
+    </nav>
+
+    <div class="meta-bar">
+      <div>
+        Nguồn <code>00_Quan_Tri_He_Thong</code> · File ID:
+        <code id="colab-file-id">1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4</code> · Cập nhật:
+        <code id="colab-sync-time">2026-12-28T10:06:10.645Z</code>
+      </div>
+      <span id="colab-sync-status" class="sync-pill">Notebook_Sync_Log: SYNCED</span>
+    </div>
+
+    <!-- CHỈ SỐ NGƯỠNG KPI -->
+    <section class="kpi-grid" aria-label="Ngưỡng KPI mục tiêu">
+      <article class="kpi-card">
+        <div class="kpi-label">Giữ chân 3 giây đầu (Hook)</div>
+        <div class="kpi-value">≥ 70%</div>
+        <div class="kpi-note">Dưới 55% → Scriptwriter tạo 2 Hook A/B test</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">CTR Thumbnail YouTube</div>
+        <div class="kpi-value">≥ 6.0%</div>
+        <div class="kpi-note">Tiêu đề ≤ 65 ký tự + từ khóa chính ở đầu</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Tỷ lệ xem hết Video 9:16</div>
+        <div class="kpi-value">≥ 35%</div>
+        <div class="kpi-note">Edge-TTS +4%, nhạc nền 10%, không vỡ tiếng</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Kiểm chứng Colab / CI</div>
+        <div class="kpi-value">100%</div>
+        <div class="kpi-note">AST + JSON Schema + 0 lỗi (`05_Thong_Ke_Va_Phan_Tich`)</div>
+      </article>
+    </section>
+
+    <!-- BẢNG LỌC BENCHMARK HIỆU SUẤT & KIỂM CHỨNG -->
+    <section class="section-card" aria-label="Bảng lọc Benchmark đa nền tảng">
+      <div class="section-head">
+        <div>
+          <h1>Bảng Lọc Benchmark Nội dung &amp; Kiểm chứng Hệ thống</h1>
+          <p>Lọc nhanh theo nền tảng, trụ cột nội dung hoặc từ khóa mà không làm vỡ khung Embed Google Sites.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <select id="filterPlatform" class="filter-control" aria-label="Lọc theo nền tảng">
+          <option value="ALL">Nền tảng: Tất cả</option>
+          <option value="YouTube">YouTube</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Facebook Reels">Facebook Reels</option>
+          <option value="Shopee Video">Shopee Video</option>
+        </select>
+
+        <select id="filterPillar" class="filter-control" aria-label="Lọc theo trụ cột">
+          <option value="ALL">Trụ cột: Tất cả</option>
+          <option value="Giá trị / Giáo dục">Giá trị / Giáo dục (50%)</option>
+          <option value="Truyền cảm hứng">Truyền cảm hứng (30%)</option>
+          <option value="Chuyển đổi">Chuyển đổi Affiliate (20%)</option>
+        </select>
+
+        <input
+          id="filterKeyword"
+          class="filter-control"
+          type="text"
+          placeholder="Tìm theo mã, chủ đề hoặc chỉ số..."
+          aria-label="Tìm kiếm trong bảng Benchmark"
+        />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã nội dung</th>
+              <th>Nền tảng</th>
+              <th>Trụ cột</th>
+              <th>Chủ đề / Mốc kiểm chứng</th>
+              <th>Mục tiêu KPI</th>
+              <th>Compliance</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkTableBody"></tbody>
+        </table>
+      </div>
+      <div id="benchmarkCount" class="count-note"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      // Thay đổi HOME_SITE_URL khi xuất bản tên miền Google Sites chính thức
+      const HOME_SITE_URL = 'https://sites.google.com/view/xmasterai-social-agency/home';
+
+      const homeBtn = document.getElementById('btn-back-home');
+      if (homeBtn) {
+        homeBtn.href = homeBtn.getAttribute('href') || HOME_SITE_URL;
+        homeBtn.addEventListener('click', function (ev) {
+          try {
+            if (window.top && window.top !== window.self) {
+              ev.preventDefault();
+              window.top.location.href = homeBtn.href;
+            }
+          } catch (e) {
+            // Fallback tự động theo thuộc tính target="_top"
+          }
+        });
+      }
+
+      const ROWS = [
+        {
+          id: 'XMA-D01-YOU',
+          platform: 'YouTube',
+          pillar: 'Giá trị / Giáo dục',
+          topic: 'Công thức Prompt R-C-D-S-O (Shorts 9:16 + MP4 Edge-TTS + SRT/ASS)',
+          kpi: 'Hook ≥ 70% · Save ≥ 5%',
+          status: 'PASS',
+        },
+        {
+          id: 'XMA-D02-TIK',
+          platform: 'TikTok',
+          pillar: 'Giá trị / Giáo dục',
+          topic: 'Biến máy tính cũ chạy mượt với Linux Mint hợp pháp (Không crack)',
+          kpi: 'Xem hết ≥ 35% · Share cao',
+          status: 'PASS',
+        },
+        {
+          id: 'XMA-D03-FAC',
+          platform: 'Facebook Reels',
+          pillar: 'Truyền cảm hứng',
+          topic: 'Vì sao học sinh không nên để AI làm bài hộ? Triết lý Thực học - Thực hành',
+          kpi: 'Follow Rate ≥ 2% · Bình luận sâu',
+          status: 'PASS',
+        },
+        {
+          id: 'XMA-D04-SHO',
+          platform: 'Shopee Video',
+          pillar: 'Chuyển đổi',
+          topic: 'Review Micro thu âm cài áo lọc ồn dưới 500k (#QuangCao minh bạch)',
+          kpi: 'CTR Link ≥ 2.5% · Thuế TNCN 10%',
+          status: 'PASS',
+        },
+        {
+          id: 'XMA-D05-YOU',
+          platform: 'YouTube',
+          pillar: 'Giá trị / Giáo dục',
+          topic: 'Toàn tập soạn Kế hoạch bài dạy chuẩn CV 5512 tích hợp AI (16:9 Long)',
+          kpi: 'CTR ≥ 6.0% · Watch Time ≥ 45%',
+          status: 'PASS',
+        },
+        {
+          id: 'XMA-D13-FAC',
+          platform: 'Facebook Reels',
+          pillar: 'Truyền cảm hứng',
+          topic: 'Cảnh báo 3 cái bẫy MMO lừa đảo "ngồi không kiếm trăm triệu nhờ AI"',
+          kpi: 'Share cao · Kiểm soát ngữ cảnh cảnh báo',
+          status: 'WARN',
+        },
+      ];
+
+      const selPlatform = document.getElementById('filterPlatform');
+      const selPillar = document.getElementById('filterPillar');
+      const inpKeyword = document.getElementById('filterKeyword');
+      const tbody = document.getElementById('benchmarkTableBody');
+      const countEl = document.getElementById('benchmarkCount');
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderTable() {
+        const pVal = selPlatform.value;
+        const pilVal = selPillar.value;
+        const kw = (inpKeyword.value || '').trim().toLowerCase();
+
+        const filtered = ROWS.filter(function (r) {
+          if (pVal !== 'ALL' && r.platform !== pVal) return false;
+          if (pilVal !== 'ALL' && r.pillar !== pilVal) return false;
+          if (kw && !(r.id + ' ' + r.platform + ' ' + r.pillar + ' ' + r.topic + ' ' + r.kpi).toLowerCase().includes(kw)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">Không tìm thấy bản ghi phù hợp bộ lọc hiện tại.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered
+            .map(function (r) {
+              const cls = r.status === 'PASS' ? 'badge-pass' : 'badge-warn';
+              return (
+                '<tr>' +
+                '<td><code>' + escapeHtml(r.id) + '</code></td>' +
+                '<td>' + escapeHtml(r.platform) + '</td>' +
+                '<td>' + escapeHtml(r.pillar) + '</td>' +
+                '<td>' + escapeHtml(r.topic) + '</td>' +
+                '<td>' + escapeHtml(r.kpi) + '</td>' +
+                '<td><span class="badge ' + cls + '">' + escapeHtml(r.status) + '</span></td>' +
+                '</tr>'
+              );
+            })
+            .join('');
+        }
+        countEl.textContent = 'Đang hiển thị ' + filtered.length + ' / ' + ROWS.length + ' bản ghi Benchmark.';
+      }
+
+      selPlatform.addEventListener('change', renderTable);
+      selPillar.addEventListener('change', renderTable);
+      inpKeyword.addEventListener('input', renderTable);
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

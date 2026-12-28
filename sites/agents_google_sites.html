@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XMasterAI TMĐ — Trang Agents (5 Tác tử AI & Checklist Xuất bản · Google Sites Embed)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-deep: #162033;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-accent: rgba(56, 189, 248, 0.42);
+      --ink-primary: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --emerald: #34d399;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Thanh điều hướng đồng bộ (Về Home & Mở Colab Gradio) */
+    .sync-nav {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13.5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .nav-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, filter 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--border-accent);
+      color: var(--cyan);
+    }
+
+    .btn-home:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-colab {
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      color: #0f172a;
+      box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-colab:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--border-subtle);
+      color: var(--ink-secondary);
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink-primary);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .meta-bar code {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .sync-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* 5 Agent Cards */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-head h1,
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .agent-item {
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .agent-step {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--cyan);
+    }
+
+    .agent-item h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .agent-item p {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--ink-secondary);
+    }
+
+    .agent-folder {
+      margin-top: auto;
+      padding-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber);
+    }
+
+    /* Checklist trước xuất bản */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.2s ease;
+    }
+
+    .progress-text {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .check-item:hover {
+      border-color: var(--border-accent);
+    }
+
+    .check-item.checked {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .check-item input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .check-title {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .check-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 760px) {
+      .checklist-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sync-nav {
+        padding: 12px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+    <!-- THANH ĐIỀU HƯỚNG ĐỒNG BỘ (VỀ HOME & MỞ COLAB GRADIO) -->
+    <nav class="sync-nav" aria-label="Điều hướng trang Agents XMasterAI TMĐ">
+      <div class="nav-brand">
+        <div class="brand-mark" aria-hidden="true">XM</div>
+        <div>
+          <div class="nav-title">Trang Agents · 5 Tác tử AI XMasterAI TMĐ</div>
+          <div class="nav-sub">Con đường làm chủ. Thực học - Thực hành AI mở rộng.</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <!-- HOME_SITE_URL_START: Thay bằng URL trang Home Google Sites chính thức của thầy (hoặc chạy update_sites_colab_url.py --home-url) -->
+        <a
+          id="btn-back-home"
+          class="btn btn-home"
+          href="https://sites.google.com/view/xmasterai-social-agency/home"
+          target="_top"
+          rel="noopener"
+        >
+          ← Về Home
+        </a>
+        <!-- HOME_SITE_URL_END -->
+
+        <!-- COLAB_GRADIO_BTN_START -->
+        <a
+          id="btn-open-colab-gradio"
+          class="btn btn-colab"
+          href="https://colab.research.google.com/drive/1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4?usp=sharing"
+          target="_blank"
+          rel="noopener"
+        >
+          Mở Colab Gradio
+        </a>
+        <!-- COLAB_GRADIO_BTN_END -->
+      </div>
+    </nav>
+
+    <div class="meta-bar">
+      <div>
+        Nguồn <code>00_Quan_Tri_He_Thong</code> · File ID:
+        <code id="colab-file-id">1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4</code> · Cập nhật:
+        <code id="colab-sync-time">2026-12-28T10:06:10.645Z</code>
+      </div>
+      <span id="colab-sync-status" class="sync-pill">Notebook_Sync_Log: SYNCED</span>
+    </div>
+
+    <!-- KIẾN TRÚC 5 TÁC TỬ AI -->
+    <section class="section-card" aria-label="Quy trình 5 Agent">
+      <div class="section-head">
+        <div>
+          <h1>Kiến trúc 5 Tác tử AI (Sequential Multi-Agent Pipeline)</h1>
+          <p>Điều phối nối tiếp từ nghiên cứu từ khóa, biên kịch SEO, kiểm duyệt pháp lý đến đồng bộ Google Drive.</p>
+        </div>
+      </div>
+
+      <div class="agents-grid">
+        <article class="agent-item">
+          <span class="agent-step">AGENT 01 · STRATEGIST</span>
+          <h3>Chiến lược &amp; Từ khóa</h3>
+          <p>Lập lịch 30 ngày chuẩn 3 trụ cột (50% Giá trị · 30% Cảm hứng · 20% Chuyển đổi) &amp; cụm từ khóa SEO.</p>
+          <div class="agent-folder">→ 01_Ke_Hoach_Va_SEO</div>
+        </article>
+
+        <article class="agent-item">
+          <span class="agent-step">AGENT 02 · SCRIPTWRITER</span>
+          <h3>Biên kịch &amp; SEO Pack</h3>
+          <p>Viết kịch bản 9:16 (30–90s) &amp; 16:9 (8–15p) chuẩn Hook 3s → Giá trị → CTA, Tags ≤ 500 ký tự.</p>
+          <div class="agent-folder">→ 02_Kich_Ban_Va_Content</div>
+        </article>
+
+        <article class="agent-item">
+          <span class="agent-step">AGENT 03 · PRODUCTION</span>
+          <h3>Sản xuất Faceless</h3>
+          <p>Edge-TTS + Faster-Whisper (.SRT/.ASS) + FFmpeg (NVENC/VAAPI/x264, nhạc nền 10%) qua n8n/Ubuntu.</p>
+          <div class="agent-folder">→ 03_Media_Va_Video_Output</div>
+        </article>
+
+        <article class="agent-item">
+          <span class="agent-step">AGENT 04 · COMPLIANCE</span>
+          <h3>Kiểm duyệt &amp; Affiliate</h3>
+          <p>Chặn bẫy MMO lừa đảo, kiểm tra bản quyền, gắn #QuangCao/#TiepThiLienKet &amp; ghi sổ thuế TNCN 10%.</p>
+          <div class="agent-folder">→ 04_Affiliate_Va_Kiem_Tien</div>
+        </article>
+
+        <article class="agent-item">
+          <span class="agent-step">AGENT 05 · ARCHIVIST</span>
+          <h3>Lưu trữ &amp; Đồng bộ</h3>
+          <p>Đồng bộ idempotent Drive API v3 (`supportsAllDrives=True`) &amp; ghi log kiểm chứng `Notebook_Sync_Log`.</p>
+          <div class="agent-folder">→ 00_Quan_Tri_He_Thong</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CHECKLIST KIỂM DUYỆT TRƯỚC KHI XUẤT BẢN -->
+    <section class="section-card" aria-label="Checklist kiểm duyệt trước khi đăng">
+      <div class="section-head">
+        <div>
+          <h2>Checklist Kiểm duyệt Trước Xuất bản (Tương tác)</h2>
+          <p>Trạng thái đánh dấu được lưu cục bộ trên trình duyệt, không ảnh hưởng bố cục khung nhúng.</p>
+        </div>
+        <button id="resetChecklistBtn" type="button" class="btn btn-ghost">Đặt lại Checklist</button>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-track"><div id="checklistBar" class="progress-fill"></div></div>
+        <span id="checklistProgressText" class="progress-text">0 / 6 hoàn tất</span>
+      </div>
+
+      <div class="checklist-grid" id="agentsChecklist">
+        <label class="check-item">
+          <input type="checkbox" data-check-id="hook3s" />
+          <span>
+            <span class="check-title">1. Hook 3 giây đầu sắc gọn</span>
+            <span class="check-desc">Không chào hỏi rườm rà; đánh thẳng vấn đề hoặc kết quả thực tế.</span>
+          </span>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" data-check-id="tags500" />
+          <span>
+            <span class="check-title">2. Thẻ Tags ≤ 500 ký tự &amp; từ khóa chính ở tiêu đề</span>
+            <span class="check-desc">Đã qua kiểm tra `output_schema.json` và chuẩn CTR dưới 70 ký tự.</span>
+          </span>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" data-check-id="copyright" />
+          <span>
+            <span class="check-title">3. Sạch bản quyền &amp; không Reused Content</span>
+            <span class="check-desc">Nhạc nền CC0/YouTube Audio Library ~10%, không dính logo nền tảng khác.</span>
+          </span>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" data-check-id="affiliate" />
+          <span>
+            <span class="check-title">4. Công khai Affiliate minh bạch &amp; không bẫy MMO</span>
+            <span class="check-desc">Có câu tuyên bố minh bạch + #QuangCao/#TiepThiLienKet khi gắn link bán hàng.</span>
+          </span>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" data-check-id="driveSync" />
+          <span>
+            <span class="check-title">5. Đã lưu đồng bộ 6 thư mục Google Drive</span>
+            <span class="check-desc">Kịch bản `.md`, hồ sơ `.json`, báo cáo `.csv` nằm đúng trong `1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g`.</span>
+          </span>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" data-check-id="taxLog" />
+          <span>
+            <span class="check-title">6. Đối chiếu sổ thuế TNCN 10% &amp; KPI 48 giờ</span>
+            <span class="check-desc">Đã cập nhật bản ghi vào `04_Affiliate_Va_Kiem_Tien` và `05_Thong_Ke_Va_Phan_Tich`.</span>
+          </span>
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      // Thay đổi HOME_SITE_URL khi xuất bản tên miền Google Sites chính thức
+      const HOME_SITE_URL = 'https://sites.google.com/view/xmasterai-social-agency/home';
+      const STORAGE_KEY = 'xmasterai_sites_agents_checklist_v1';
+
+      const homeBtn = document.getElementById('btn-back-home');
+      if (homeBtn) {
+        homeBtn.href = homeBtn.getAttribute('href') || HOME_SITE_URL;
+        homeBtn.addEventListener('click', function (ev) {
+          try {
+            if (window.top && window.top !== window.self) {
+              ev.preventDefault();
+              window.top.location.href = homeBtn.href;
+            }
+          } catch (e) {
+            // Fallback tự động theo thuộc tính target="_top" của thẻ <a>
+          }
+        });
+      }
+
+      const boxes = Array.from(document.querySelectorAll('#agentsChecklist input[type="checkbox"]'));
+      const bar = document.getElementById('checklistBar');
+      const progressText = document.getElementById('checklistProgressText');
+      const resetBtn = document.getElementById('resetChecklistBtn');
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Bỏ qua nếu iframe chặn storage
+        }
+      }
+
+      function renderProgress() {
+        const done = boxes.filter(function (b) { return b.checked; }).length;
+        const pct = Math.round((done / Math.max(1, boxes.length)) * 100);
+        bar.style.width = pct + '%';
+        progressText.textContent = done + ' / ' + boxes.length + ' hoàn tất';
+        boxes.forEach(function (b) {
+          const card = b.closest('.check-item');
+          if (card) card.classList.toggle('checked', b.checked);
+        });
+      }
+
+      const initial = loadState();
+      boxes.forEach(function (b) {
+        const id = b.getAttribute('data-check-id');
+        if (initial[id]) b.checked = true;
+        b.addEventListener('change', function () {
+          const st = loadState();
+          st[id] = b.checked;
+          saveState(st);
+          renderProgress();
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          boxes.forEach(function (b) { b.checked = false; });
+          saveState({});
+          renderProgress();
+        });
+      }
+
+      renderProgress();
+    })();
+  </script>
+</body>
+</html>

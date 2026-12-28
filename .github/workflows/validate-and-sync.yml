@@ -50,6 +50,8 @@ jobs:
             "notebooks/1SbhnM6bsdDHT5ehldGnSPMYPy3KlcFoS_fixed.ipynb"
             "outputs/notebook_sync_report.json"
             "sites/home_google_sites.html"
+            "sites/agents_google_sites.html"
+            "sites/benchmark_google_sites.html"
             "scripts/update_sites_colab_url.py"
             "scripts/push_github.sh"
           )

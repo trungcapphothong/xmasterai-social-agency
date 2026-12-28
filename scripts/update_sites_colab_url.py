@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
-XMasterAI TMĐ — Tự động cập nhật nút "Mở Colab Gradio" trên trang Home Google Sites
-từ file `.ipynb` mới nhất trong thư mục `00_Quan_Tri_He_Thong` (Drive Root ID: 1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g).
+XMasterAI TMĐ — Tự động đồng bộ nút "Mở Colab Gradio" và "Về Home" trên tất cả trang Google Sites
+(sites/home_google_sites.html, sites/agents_google_sites.html, sites/benchmark_google_sites.html)
+từ tệp `.ipynb` mới nhất trong `00_Quan_Tri_He_Thong` (Drive Root ID: 1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g).
 
 Thứ tự ưu tiên nguồn dữ liệu (không tự bịa fileId):
 1. Báo cáo đồng bộ cục bộ (`outputs/notebook_sync_report.json` hoặc `output/05_Thong_Ke_Va_Phan_Tich/notebook_sync_report.json`).
-2. Truy vấn trực tiếp `gdrive` CLI vào thư mục `00_Quan_Tri_He_Thong` (nếu cài sẵn & đã đăng nhập).
+2. Truy vấn trực tiếp `gdrive` CLI vào thư mục `00_Quan_Tri_He_Thong`.
 3. Gọi `doGet` của `APPS_SCRIPT_WEBHOOK_URL` (`?action=latest_notebook`).
 4. Gọi Google Drive API v3 (`supportsAllDrives=True`, `includeItemsFromAllDrives=True`).
 
 Cách dùng:
-    python scripts/update_sites_colab_url.py
-    python scripts/update_sites_colab_url.py --refresh-drive
+    python3 scripts/update_sites_colab_url.py
+    python3 scripts/update_sites_colab_url.py --refresh-drive
+    python3 scripts/update_sites_colab_url.py --home-url "https://sites.google.com/view/<ten-site>/home"
 """
 
 from __future__ import annotations
@@ -33,7 +35,11 @@ import requests
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REPORT_PATH = PROJECT_ROOT / "outputs" / "notebook_sync_report.json"
 ALT_REPORT_PATH = PROJECT_ROOT / "output" / "05_Thong_Ke_Va_Phan_Tich" / "notebook_sync_report.json"
-DEFAULT_HTML_PATH = PROJECT_ROOT / "sites" / "home_google_sites.html"
+DEFAULT_HTML_FILES = [
+    PROJECT_ROOT / "sites" / "home_google_sites.html",
+    PROJECT_ROOT / "sites" / "agents_google_sites.html",
+    PROJECT_ROOT / "sites" / "benchmark_google_sites.html",
+]
 
 DEFAULT_DRIVE_ROOT_ID = "1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g"
 DEFAULT_ADMIN_FOLDER_NAME = "00_Quan_Tri_He_Thong"
@@ -49,8 +55,7 @@ def normalize_colab_url(file_id: str) -> str:
 
 
 def _resolve_from_local_report(report_path: Path) -> Optional[Dict[str, Any]]:
-    candidates = [report_path, ALT_REPORT_PATH]
-    for path in candidates:
+    for path in (report_path, ALT_REPORT_PATH):
         if not path.is_file():
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -200,7 +205,6 @@ def resolve_latest_notebook(
         if found:
             return found
 
-    # Nếu --refresh-drive thất bại do không có mạng/token, vẫn thử báo cáo cục bộ trước khi báo BLOCKED
     return _resolve_from_local_report(report_path)
 
 
@@ -214,28 +218,33 @@ class _StrictHTMLValidator(html.parser.HTMLParser):
         self.colab_href: Optional[str] = None
         self.colab_target: Optional[str] = None
         self.colab_rel: Optional[str] = None
+        self.blank_links_missing_noopener: List[str] = []
 
     def handle_starttag(self, tag: str, attrs: List[tuple[str, Optional[str]]]) -> None:
         if tag not in self.VOID_TAGS:
             self.stack.append(tag)
         attr_map = dict(attrs)
-        if tag == "a" and attr_map.get("id") == "btn-open-colab-gradio":
-            self.colab_href = attr_map.get("href")
-            self.colab_target = attr_map.get("target")
-            self.colab_rel = attr_map.get("rel")
+        if tag == "a":
+            if attr_map.get("target") == "_blank" and "noopener" not in (attr_map.get("rel") or ""):
+                self.blank_links_missing_noopener.append(attr_map.get("href") or "(no href)")
+            if attr_map.get("id") == "btn-open-colab-gradio":
+                self.colab_href = attr_map.get("href")
+                self.colab_target = attr_map.get("target")
+                self.colab_rel = attr_map.get("rel")
 
     def handle_endtag(self, tag: str) -> None:
         if tag in self.VOID_TAGS:
             return
         if not self.stack or self.stack[-1] != tag:
-            self.errors.append(f"Thẻ đóng </{tag}> không khớp với thẻ mở hiện tại ({self.stack[-1] if self.stack else 'empty'}).")
+            self.errors.append(
+                f"Thẻ đóng </{tag}> không khớp với thẻ mở hiện tại ({self.stack[-1] if self.stack else 'empty'})."
+            )
         else:
             self.stack.pop()
 
 
 def validate_html_file(html_path: Path, expected_colab_url: str) -> None:
     content = html_path.read_text(encoding="utf-8")
-    # Chặn secret/token bị nhúng nhầm
     for pattern in (r"AIza[0-9A-Za-z_-]{35}", r"sk-[A-Za-z0-9]{20,}", r"credentials\.json", r"AGENCY_API_TOKEN"):
         if re.search(pattern, content):
             raise RuntimeError(f"Phát hiện chuỗi nhạy cảm ({pattern}) trong {html_path}!")
@@ -244,47 +253,53 @@ def validate_html_file(html_path: Path, expected_colab_url: str) -> None:
     parser.feed(content)
     parser.close()
     if parser.errors or parser.stack:
-        raise RuntimeError(f"HTML không hợp lệ: errors={parser.errors}, unclosed={parser.stack}")
+        raise RuntimeError(f"HTML không hợp lệ tại {html_path.name}: errors={parser.errors}, unclosed={parser.stack}")
+    if parser.blank_links_missing_noopener:
+        raise RuntimeError(f"{html_path.name} có thẻ <a target='_blank'> thiếu rel='noopener': {parser.blank_links_missing_noopener}")
     if parser.colab_href != expected_colab_url:
-        raise RuntimeError(f"href nút Mở Colab Gradio ({parser.colab_href}) không khớp {expected_colab_url}")
+        raise RuntimeError(f"href nút Mở Colab Gradio trong {html_path.name} ({parser.colab_href}) không khớp {expected_colab_url}")
     if parser.colab_target != "_blank" or "noopener" not in (parser.colab_rel or ""):
-        raise RuntimeError("Nút Mở Colab Gradio phải giữ target='_blank' và rel='noopener'")
+        raise RuntimeError(f"Nút Mở Colab Gradio trong {html_path.name} phải giữ target='_blank' và rel='noopener'")
 
 
-def update_home_html(html_path: Path, info: Dict[str, Any]) -> str:
+def update_site_html(html_path: Path, info: Dict[str, Any], home_url: Optional[str] = None) -> str:
     content = html_path.read_text(encoding="utf-8")
     colab_url = info["colabUrl"]
     file_id = info["fileId"]
     mod_time = info["modifiedTime"]
     log_tab = info.get("logSheetTab", LOG_SHEET_TAB)
 
-    # 1. Cập nhật href trong khối nút Mở Colab Gradio (giữ nguyên target="_blank" rel="noopener")
-    def _replace_btn_block(match: re.Match[str]) -> str:
-        block = match.group(0)
-        return re.sub(r'href="[^"]*"', f'href="{colab_url}"', block, count=1)
+    # 1. Cập nhật href nút Mở Colab Gradio
+    def _replace_colab_block(match: re.Match[str]) -> str:
+        return re.sub(r'href="[^"]*"', f'href="{colab_url}"', match.group(0), count=1)
 
     updated, count_btn = re.subn(
         r"<!-- COLAB_GRADIO_BTN_START -->.*?<!-- COLAB_GRADIO_BTN_END -->",
-        _replace_btn_block,
+        _replace_colab_block,
         content,
         flags=re.DOTALL,
     )
     if count_btn == 0:
         raise RuntimeError(f"Không tìm thấy dấu mốc COLAB_GRADIO_BTN_START trong {html_path}")
 
-    # 2. Cập nhật fileId, trạng thái đối chiếu Notebook_Sync_Log & thời gian cập nhật
-    updated = re.sub(
-        r'(<code id="colab-file-id">)[^<]*(</code>)',
-        rf"\g<1>{file_id}\g<2>",
-        updated,
-        count=1,
-    )
-    updated = re.sub(
-        r'(<code id="colab-sync-time">)[^<]*(</code>)',
-        rf"\g<1>{mod_time}\g<2>",
-        updated,
-        count=1,
-    )
+    # 2. Tùy chọn cập nhật HOME_SITE_URL trên trang Agents & Benchmark
+    if home_url:
+        clean_home = home_url.strip()
+        updated = re.sub(
+            r"(<!-- HOME_SITE_URL_START.*?-->.*?href=\")[^\"]*(\"[^>]*>.*?<!-- HOME_SITE_URL_END -->)",
+            rf"\g<1>{clean_home}\g<2>",
+            updated,
+            flags=re.DOTALL,
+        )
+        updated = re.sub(
+            r"(const HOME_SITE_URL = ')[^']*(';)",
+            rf"\g<1>{clean_home}\g<2>",
+            updated,
+        )
+
+    # 3. Cập nhật fileId, trạng thái đối chiếu Notebook_Sync_Log & thời gian cập nhật
+    updated = re.sub(r'(<code id="colab-file-id">)[^<]*(</code>)', rf"\g<1>{file_id}\g<2>", updated, count=1)
+    updated = re.sub(r'(<code id="colab-sync-time">)[^<]*(</code>)', rf"\g<1>{mod_time}\g<2>", updated, count=1)
     updated = re.sub(
         r'(<span id="colab-sync-status"[^>]*>)[^<]*(</span>)',
         rf"\g<1>{log_tab}: SYNCED\g<2>",
@@ -298,9 +313,16 @@ def update_home_html(html_path: Path, info: Dict[str, Any]) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Cập nhật nút Mở Colab Gradio trên trang Home Google Sites")
+    parser = argparse.ArgumentParser(description="Đồng bộ nút Mở Colab Gradio & Về Home trên các trang Google Sites")
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT_PATH, help="Đường dẫn notebook_sync_report.json")
-    parser.add_argument("--html", type=Path, default=DEFAULT_HTML_PATH, help="Đường dẫn sites/home_google_sites.html")
+    parser.add_argument(
+        "--html",
+        type=Path,
+        nargs="+",
+        default=DEFAULT_HTML_FILES,
+        help="Danh sách tệp HTML Google Sites cần cập nhật & kiểm chứng",
+    )
+    parser.add_argument("--home-url", type=str, default=None, help="URL trang Home Google Sites chính thức để gắn vào nút Về Home")
     parser.add_argument("--refresh-drive", action="store_true", help="Ưu tiên truy vấn trực tiếp Google Drive / Apps Script")
     args = parser.parse_args()
 
@@ -309,9 +331,13 @@ def main() -> int:
         print("[BLOCKED/SKIPPED] Không truy xuất được fileId .ipynb từ báo cáo cục bộ, Drive API hay Apps Script. Giữ nguyên HTML dự phòng.")
         return 2
 
-    update_home_html(args.html, info)
+    updated_files: List[str] = []
+    for html_path in args.html:
+        if not html_path.is_file():
+            raise FileNotFoundError(f"Không tìm thấy tệp HTML: {html_path}")
+        update_site_html(html_path, info, home_url=args.home_url)
+        updated_files.append(str(html_path.relative_to(PROJECT_ROOT)))
 
-    # Cập nhật lại báo cáo cục bộ nếu lấy từ nguồn live
     if not info["source"].startswith("local_report:"):
         args.report.parent.mkdir(parents=True, exist_ok=True)
         existing = json.loads(args.report.read_text(encoding="utf-8")) if args.report.exists() else {}
@@ -330,11 +356,13 @@ def main() -> int:
         })
         args.report.write_text(json.dumps(existing, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"[PASS] Đã cập nhật {args.html} từ nguồn {info['source']}")
+    print(f"[PASS] Đã đồng bộ & kiểm định {len(updated_files)} trang Google Sites từ nguồn {info['source']}:")
+    for rel in updated_files:
+        print(f"  - {rel}")
     print(f"  - fileId     : {info['fileId']}")
-    print(f"  - webViewLink: {info['webViewLink']}")
     print(f"  - colabUrl   : {info['colabUrl']}")
-    print(f"  - modified   : {info['modifiedTime']}")
+    if args.home_url:
+        print(f"  - HOME_URL   : {args.home_url}")
     return 0
 
 
