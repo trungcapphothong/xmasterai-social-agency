@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XMasterAI TMĐ — Drive &amp; Webhook (6 Thư mục &amp; Hướng dẫn API_TOKEN · Google Sites Embed)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-deep: #162033;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-accent: rgba(56, 189, 248, 0.42);
+      --ink-primary: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code,
+    pre {
+      font-family: var(--font-mono);
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Thanh điều hướng đồng bộ */
+    .sync-nav {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13.5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .nav-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, filter 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-home {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--border-accent);
+      color: var(--cyan);
+    }
+
+    .btn-home:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--border-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink-primary);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-colab {
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      color: #0f172a;
+      box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-colab:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .meta-bar code {
+      font-size: 11.8px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .sync-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-head h1,
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Endpoint Probe Bar */
+    .probe-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .probe-input {
+      width: 100%;
+      background: var(--bg-card-deep);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .probe-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .status-banner {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-deep);
+      color: var(--ink-secondary);
+    }
+
+    .status-banner.ok {
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.38);
+      color: #a7f3d0;
+    }
+
+    .status-banner.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #fde68a;
+    }
+
+    .status-banner.err {
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: #fecdd3;
+    }
+
+    /* 6 Folders Grid */
+    .folders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .folder-card {
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .folder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .folder-name {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cyan);
+      word-break: break-word;
+    }
+
+    .folder-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .folder-meta {
+      margin-top: auto;
+      padding-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-ok {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.36);
+    }
+
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+    }
+
+    .badge-error {
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--rose);
+      border: 1px solid rgba(251, 113, 133, 0.38);
+    }
+
+    /* Latest Notebook Result Box */
+    .result-box {
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      font-size: 13px;
+    }
+
+    .result-item span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .result-item a {
+      color: var(--cyan);
+      word-break: break-all;
+      text-decoration: none;
+    }
+
+    .result-item a:hover {
+      text-decoration: underline;
+    }
+
+    /* Guide & Security Warning */
+    .security-alert {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.42);
+      color: #fecdd3;
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .security-alert strong {
+      color: #fff;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-card {
+      background: var(--bg-card-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--ink-secondary);
+    }
+
+    .cli-box {
+      background: #09101d;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cli-code {
+      margin: 0;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .n8n-strip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 880px) {
+      .folders-grid,
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .probe-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .folders-grid,
+      .steps-grid,
+      .result-box {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+    <!-- THANH ĐIỀU HƯỚNG ĐỒNG BỘ (VỀ HOME · AGENTS · BENCHMARK · MỞ COLAB GRADIO) -->
+    <nav class="sync-nav" aria-label="Điều hướng trang Drive và Webhook">
+      <div class="nav-brand">
+        <div class="brand-mark" aria-hidden="true">XM</div>
+        <div>
+          <div class="nav-title">Trang Drive &amp; Webhook · XMasterAI TMĐ</div>
+          <div class="nav-sub">Con đường làm chủ. Thực học - Thực hành AI mở rộng.</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <!-- HOME_SITE_URL_START: Thay bằng URL trang Home Google Sites chính thức của thầy -->
+        <a
+          id="btn-back-home"
+          class="btn btn-home"
+          href="https://sites.google.com/view/xmasterai-social-agency/home"
+          target="_top"
+          rel="noopener"
+        >
+          ← Về Home
+        </a>
+        <!-- HOME_SITE_URL_END -->
+
+        <a
+          id="btn-nav-agents"
+          class="btn btn-ghost"
+          href="https://sites.google.com/view/xmasterai-social-agency/agents"
+          target="_top"
+          rel="noopener"
+        >
+          Agents
+        </a>
+
+        <a
+          id="btn-nav-benchmark"
+          class="btn btn-ghost"
+          href="https://sites.google.com/view/xmasterai-social-agency/benchmark"
+          target="_top"
+          rel="noopener"
+        >
+          Benchmark
+        </a>
+
+        <!-- COLAB_GRADIO_BTN_START -->
+        <a
+          id="btn-open-colab-gradio"
+          class="btn btn-colab"
+          href="https://colab.research.google.com/drive/1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4?usp=sharing"
+          target="_blank"
+          rel="noopener"
+        >
+          Mở Colab Gradio
+        </a>
+        <!-- COLAB_GRADIO_BTN_END -->
+      </div>
+    </nav>
+
+    <div class="meta-bar">
+      <div>
+        Drive Root: <code>1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g</code> · Tài khoản: <code>trungcapphothong@gmail.com</code> · Notebook ID:
+        <code id="colab-file-id">1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4</code> · Cập nhật:
+        <code id="colab-sync-time">2026-12-28T10:06:10.645Z</code>
+      </div>
+      <span id="colab-sync-status" class="sync-pill">Notebook_Sync_Log: SYNCED</span>
+    </div>
+
+    <!-- PHẦN 1: TRẠNG THÁI 6 THƯ MỤC CON & KIỂM TRA APPS SCRIPT WEB APP -->
+    <section class="section-card" aria-label="Trạng thái 6 thư mục Google Drive">
+      <div class="section-head">
+        <div>
+          <h1>1. Trạng thái 6 Thư mục Google Drive &amp; Bridge <code>/exec</code></h1>
+          <p>Nhập tạm thời URL Web App của <code>drive-bridge/Code.gs</code> (chỉ lưu cục bộ trong phiên trình duyệt) để kiểm tra thực tế.</p>
+        </div>
+        <a
+          class="btn btn-home"
+          href="https://drive.google.com/drive/folders/1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g?usp=sharing"
+          target="_blank"
+          rel="noopener"
+        >
+          Mở thư mục gốc Drive
+        </a>
+      </div>
+
+      <div class="probe-form">
+        <input
+          id="appsScriptUrlInput"
+          class="probe-input"
+          type="url"
+          placeholder="Dán Apps Script Web App URL (https://script.google.com/macros/s/.../exec)"
+          aria-label="Apps Script Web App URL"
+        />
+        <button id="btnCheckHealth" type="button" class="btn btn-ghost">Kiểm tra Health</button>
+        <button id="btnFetchLatest" type="button" class="btn btn-primary">Đọc Notebook_Sync_Log</button>
+      </div>
+
+      <div id="probeBanner" class="status-banner warn" role="status">
+        <strong>Trạng thái dự phòng an toàn (Chưa cấu hình URL):</strong> Chưa gọi Apps Script <code>/exec</code>. Các thư mục đang ở trạng thái <code>PENDING</code> — hệ thống không tự bịa dữ liệu log. Hãy dán URL <code>/exec</code> và bấm kiểm tra.
+      </div>
+
+      <div class="folders-grid" id="sixFoldersGrid">
+        <article class="folder-card" data-folder="00_Quan_Tri_He_Thong">
+          <div class="folder-top">
+            <span class="folder-name">00_Quan_Tri_He_Thong</span>
+            <span class="badge badge-pending" data-badge="00_Quan_Tri_He_Thong">PENDING</span>
+          </div>
+          <p class="folder-desc">Config, Brand Guidelines, Notebook Colab nguồn &amp; Google Sheet <code>LOG_SHEET_ID</code>.</p>
+          <div class="folder-meta" data-meta="00_Quan_Tri_He_Thong">Chưa đối chiếu qua /exec</div>
+        </article>
+
+        <article class="folder-card" data-folder="01_Ke_Hoach_Va_SEO">
+          <div class="folder-top">
+            <span class="folder-name">01_Ke_Hoach_Va_SEO</span>
+            <span class="badge badge-pending" data-badge="01_Ke_Hoach_Va_SEO">PENDING</span>
+          </div>
+          <p class="folder-desc">Lịch đăng 30 ngày (.csv/.json), bộ cụm từ khóa SEO &amp; báo cáo đối thủ.</p>
+          <div class="folder-meta" data-meta="01_Ke_Hoach_Va_SEO">Chưa đối chiếu qua /exec</div>
+        </article>
+
+        <article class="folder-card" data-folder="02_Kich_Ban_Va_Content">
+          <div class="folder-top">
+            <span class="folder-name">02_Kich_Ban_Va_Content</span>
+            <span class="badge badge-pending" data-badge="02_Kich_Ban_Va_Content">PENDING</span>
+          </div>
+          <p class="folder-desc">Kịch bản 9:16 &amp; 16:9 (.md/.docx) chia 4 thư mục: YouTube, TikTok, FB Reels, Shopee.</p>
+          <div class="folder-meta" data-meta="02_Kich_Ban_Va_Content">Chưa đối chiếu qua /exec</div>
+        </article>
+
+        <article class="folder-card" data-folder="03_Media_Va_Video_Output">
+          <div class="folder-top">
+            <span class="folder-name">03_Media_Va_Video_Output</span>
+            <span class="badge badge-pending" data-badge="03_Media_Va_Video_Output">PENDING</span>
+          </div>
+          <p class="folder-desc">Audio Edge-TTS, phụ đề .SRT/.ASS &amp; Video .MP4 (xử lý qua n8n/Ubuntu Server).</p>
+          <div class="folder-meta" data-meta="03_Media_Va_Video_Output">Chưa đối chiếu qua /exec</div>
+        </article>
+
+        <article class="folder-card" data-folder="04_Affiliate_Va_Kiem_Tien">
+          <div class="folder-top">
+            <span class="folder-name">04_Affiliate_Va_Kiem_Tien</span>
+            <span class="badge badge-pending" data-badge="04_Affiliate_Va_Kiem_Tien">PENDING</span>
+          </div>
+          <p class="folder-desc">Danh sách link Affiliate minh bạch, báo cáo Compliance &amp; sổ thuế TNCN 10%.</p>
+          <div class="folder-meta" data-meta="04_Affiliate_Va_Kiem_Tien">Chưa đối chiếu qua /exec</div>
+        </article>
+
+        <article class="folder-card" data-folder="05_Thong_Ke_Va_Phan_Tich">
+          <div class="folder-top">
+            <span class="folder-name">05_Thong_Ke_Va_Phan_Tich</span>
+            <span class="badge badge-pending" data-badge="05_Thong_Ke_Va_Phan_Tich">PENDING</span>
+          </div>
+          <p class="folder-desc">Bảng KPI hiệu suất, báo cáo kiểm chứng Colab &amp; `notebook_sync_report.json`.</p>
+          <div class="folder-meta" data-meta="05_Thong_Ke_Va_Phan_Tich">Chưa đối chiếu qua /exec</div>
+        </article>
+      </div>
+
+      <div class="result-box" aria-label="Bản ghi .ipynb mới nhất từ Notebook_Sync_Log">
+        <div class="result-item">
+          <span>fileId mới nhất (từ /exec)</span>
+          <code id="liveFileId">— (Chưa truy vấn)</code>
+        </div>
+        <div class="result-item">
+          <span>Thư mục / Trạng thái log</span>
+          <code id="liveFolderStatus">— (Chờ gọi action=latest_notebook)</code>
+        </div>
+        <div class="result-item">
+          <span>webViewLink</span>
+          <span id="liveWebView">—</span>
+        </div>
+        <div class="result-item">
+          <span>colabUrl chuẩn hóa</span>
+          <span id="liveColabUrl">—</span>
+        </div>
+      </div>
+
+      <div class="n8n-strip">
+        <strong>Webhook tác vụ nặng (n8n / Ubuntu Server):</strong> Tác vụ render <code>FFmpeg</code>, <code>Faster-Whisper</code> và <code>Ollama</code> được chuyển về <code>https://thaydiep.app.n8n.cloud</code> hoặc Ubuntu Home Server — không chạy trên Google Sites hay Vercel Serverless.
+      </div>
+    </section>
+
+    <!-- PHẦN 2: HƯỚNG DẪN CẤU HÌNH API_TOKEN & SCRIPT PROPERTIES -->
+    <section class="section-card" aria-label="Hướng dẫn cấu hình API_TOKEN và Script Properties">
+      <div class="section-head">
+        <div>
+          <h2>2. Hướng dẫn Cấu hình <code>API_TOKEN</code> &amp; <code>LOG_SHEET_ID</code></h2>
+          <p>Quy trình bảo mật chuẩn XMasterAI TMĐ cho Google Apps Script, Colab Secrets và CLI cục bộ.</p>
+        </div>
+      </div>
+
+      <div class="security-alert" role="alert">
+        <strong>CẢNH BÁO BẢO MẬT TUYỆT ĐỐI:</strong> Không bao giờ dán <code>API_TOKEN</code> thật, <code>GEMINI_API_KEY</code> hay nội dung tệp khóa OAuth JSON vào mã HTML nhúng trên Google Sites hoặc đẩy lên GitHub. Trang nhúng công khai chỉ gọi các truy vấn đọc an toàn (<code>GET</code>) hoặc nhập tạm thời trong phiên trình duyệt cá nhân.
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num">BƯỚC 1 · SCRIPT PROPERTIES</div>
+          <h3>Đặt <code>API_TOKEN</code> &amp; <code>LOG_SHEET_ID</code></h3>
+          <p>Mở <strong>Google Apps Script</strong> (<code>trungcapphothong@gmail.com</code>) → <strong>Project Settings → Script Properties</strong> → thêm <code>API_TOKEN</code> (≥ 32 ký tự ngẫu nhiên) và <code>LOG_SHEET_ID</code> (Google Sheet có tab <code>Notebook_Sync_Log</code>).</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">BƯỚC 2 · DEPLOY NEW VERSION</div>
+          <h3>Xuất bản bản mới cho Web App <code>/exec</code></h3>
+          <p>Vào <strong>Deploy → Manage deployments → Edit</strong> → mục <strong>Version</strong> chọn <strong>New version</strong> → bấm <strong>Deploy</strong> để kích hoạt <code>doGet?action=latest_notebook</code> mà vẫn giữ nguyên URL <code>/exec</code> cũ.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-num">BƯỚC 3 · COLAB SECRETS &amp; CLI</div>
+          <h3>Nạp Token vào Colab / Biến môi trường</h3>
+          <p>Trong Google Colab, mở biểu tượng <strong>Secrets (<code>userdata</code>)</strong> để lưu <code>API_TOKEN</code>. Trên máy Linux/Windows, nạp qua biến môi trường trước khi chạy <code>scripts/sync_notebooks_cli.py</code>.</p>
+        </article>
+      </div>
+
+      <div class="cli-box">
+        <pre id="cliSampleCommand" class="cli-code">python3 scripts/sync_notebooks_cli.py --folder 00_Quan_Tri_He_Thong --dry-run --strict</pre>
+        <button id="btnCopyCli" type="button" class="btn btn-colab">Sao chép mẫu lệnh CLI</button>
+      </div>
+      <div id="copyFeedback" style="margin-top:8px;font-size:12.5px;color:#34d399;min-height:18px;" role="status"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      // Thay đổi HOME_SITE_URL khi xuất bản tên miền Google Sites chính thức
+      const HOME_SITE_URL = 'https://sites.google.com/view/xmasterai-social-agency/home';
+      const SESSION_URL_KEY = 'xmasterai_sites_gas_exec_url_v1';
+      const FOLDERS = [
+        '00_Quan_Tri_He_Thong',
+        '01_Ke_Hoach_Va_SEO',
+        '02_Kich_Ban_Va_Content',
+        '03_Media_Va_Video_Output',
+        '04_Affiliate_Va_Kiem_Tien',
+        '05_Thong_Ke_Va_Phan_Tich',
+      ];
+
+      // Hỗ trợ top navigation an toàn trong iframe Embed của Google Sites
+      ['btn-back-home', 'btn-nav-agents', 'btn-nav-benchmark'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'btn-back-home' && !el.getAttribute('href')) {
+          el.href = HOME_SITE_URL;
+        }
+        el.addEventListener('click', function (ev) {
+          try {
+            if (window.top && window.top !== window.self) {
+              ev.preventDefault();
+              window.top.location.href = el.href;
+            }
+          } catch (e) {
+            // Fallback tự động theo thuộc tính target="_top"
+          }
+        });
+      });
+
+      const urlInput = document.getElementById('appsScriptUrlInput');
+      const btnHealth = document.getElementById('btnCheckHealth');
+      const btnLatest = document.getElementById('btnFetchLatest');
+      const banner = document.getElementById('probeBanner');
+
+      try {
+        const savedUrl = sessionStorage.getItem(SESSION_URL_KEY);
+        if (savedUrl) urlInput.value = savedUrl;
+      } catch (e) {
+        // Bỏ qua nếu iframe sandbox chặn sessionStorage
+      }
+
+      function setBanner(cls, htmlText) {
+        banner.className = 'status-banner ' + cls;
+        banner.innerHTML = htmlText;
+      }
+
+      function setFolderBadge(folderName, status, metaText) {
+        const badge = document.querySelector('[data-badge="' + folderName + '"]');
+        const meta = document.querySelector('[data-meta="' + folderName + '"]');
+        if (badge) {
+          badge.textContent = status;
+          badge.className = 'badge ' + (status === 'OK' ? 'badge-ok' : status === 'ERROR' ? 'badge-error' : 'badge-pending');
+        }
+        if (meta && metaText !== undefined) {
+          meta.textContent = metaText;
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderLatestRecord(latest) {
+        const elId = document.getElementById('liveFileId');
+        const elFs = document.getElementById('liveFolderStatus');
+        const elWeb = document.getElementById('liveWebView');
+        const elColab = document.getElementById('liveColabUrl');
+
+        if (!latest || !latest.fileId) {
+          elId.textContent = 'null (Chưa có bản ghi .ipynb trong Notebook_Sync_Log)';
+          elFs.textContent = 'Không có dữ liệu khớp bộ lọc';
+          elWeb.textContent = '—';
+          elColab.textContent = '—';
+          return;
+        }
+
+        const fid = escapeHtml(latest.fileId);
+        const webUrl = escapeHtml(latest.webViewLink || ('https://drive.google.com/file/d/' + latest.fileId + '/view'));
+        const colabUrl = escapeHtml(latest.colabUrl || ('https://colab.research.google.com/drive/' + latest.fileId + '?usp=sharing'));
+
+        elId.textContent = latest.fileId;
+        elFs.textContent = (latest.folder || '00_Quan_Tri_He_Thong') + ' · ' + (latest.status || 'SYNCED');
+        elWeb.innerHTML = '<a href="' + webUrl + '" target="_blank" rel="noopener">' + webUrl + '</a>';
+        elColab.innerHTML = '<a href="' + colabUrl + '" target="_blank" rel="noopener">' + colabUrl + '</a>';
+      }
+
+      function getCleanExecUrl() {
+        const val = (urlInput.value || '').trim();
+        if (!val || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(val)) {
+          setBanner(
+            'warn',
+            '<strong>URL chưa hợp lệ:</strong> Vui lòng nhập đúng URL Apps Script Web App có dạng <code>https://script.google.com/macros/s/.../exec</code>.'
+          );
+          return '';
+        }
+        try {
+          sessionStorage.setItem(SESSION_URL_KEY, val);
+        } catch (e) {}
+        return val;
+      }
+
+      async function probeEndpoint(mode) {
+        const baseUrl = getCleanExecUrl();
+        if (!baseUrl) return;
+
+        btnHealth.disabled = true;
+        btnLatest.disabled = true;
+        setBanner('warn', 'Đang kết nối tới Apps Script Bridge (<code>' + escapeHtml(mode) + '</code>)...');
+
+        const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+        const targetUrl =
+          mode === 'health'
+            ? baseUrl + sep + 'action=health'
+            : baseUrl + sep + 'action=latest_notebook&folder=all&limit=10';
+
+        try {
+          const res = await fetch(targetUrl, { method: 'GET' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Bridge trả về ok=false');
+
+          if (mode === 'health') {
+            const foundCount = Number(data.foldersFound || 0);
+            FOLDERS.forEach(function (f) {
+              setFolderBadge(
+                f,
+                foundCount >= 6 ? 'OK' : 'PENDING',
+                foundCount >= 6 ? 'Đã xác nhận tồn tại qua healthcheck' : 'Cần chạy setupAgencyWorkspace()'
+              );
+            });
+            renderLatestRecord(data.latestNotebook || null);
+            setBanner(
+              'ok',
+              '<strong>Healthcheck OK:</strong> Kết nối thành công tới <code>' +
+                escapeHtml(data.rootFolderId || '1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g') +
+                '</code> (' + escapeHtml(data.accountEmail || 'trungcapphothong@gmail.com') +
+                ') · Tìm thấy <strong>' + foundCount + '</strong> thư mục.'
+            );
+          } else {
+            const items = Array.isArray(data.items) ? data.items : [];
+            const byFolder = {};
+            items.forEach(function (it) {
+              const fn = it.folder || '';
+              if (fn) byFolder[fn] = (byFolder[fn] || 0) + 1;
+            });
+            FOLDERS.forEach(function (f) {
+              if (byFolder[f]) {
+                setFolderBadge(f, 'OK', byFolder[f] + ' bản ghi .ipynb trong Notebook_Sync_Log');
+              } else {
+                setFolderBadge(f, 'PENDING', 'Chưa có bản ghi .ipynb trong tab log');
+              }
+            });
+            renderLatestRecord(data.latest || null);
+            setBanner(
+              'ok',
+              '<strong>Đọc Notebook_Sync_Log thành công:</strong> Khớp <strong>' +
+                Number(data.totalMatched || items.length) +
+                '</strong> bản ghi <code>.ipynb</code> (giới hạn hiển thị ' + Number(data.limit || 10) + ').'
+            );
+          }
+        } catch (err) {
+          FOLDERS.forEach(function (f) {
+            setFolderBadge(f, 'ERROR', 'Lỗi mạng/CORS hoặc chưa cấp quyền Anyone');
+          });
+          setBanner(
+            'err',
+            '<strong>Không thể truy vấn /exec (' + escapeHtml(err.message) + '):</strong> Giữ nguyên trạng thái fallback an toàn (không tự bịa log). Hãy kiểm tra lại quyền <em>Who has access: Anyone</em> khi deploy New version.'
+          );
+        } finally {
+          btnHealth.disabled = false;
+          btnLatest.disabled = false;
+        }
+      }
+
+      btnHealth.addEventListener('click', function () { probeEndpoint('health'); });
+      btnLatest.addEventListener('click', function () { probeEndpoint('latest_notebook'); });
+
+      // Nút sao chép mẫu lệnh CLI
+      const btnCopy = document.getElementById('btnCopyCli');
+      const cliText = document.getElementById('cliSampleCommand');
+      const copyFeedback = document.getElementById('copyFeedback');
+      btnCopy.addEventListener('click', async function () {
+        const cmd = cliText.textContent.trim();
+        try {
+          await navigator.clipboard.writeText(cmd);
+          copyFeedback.textContent = 'Đã sao chép mẫu lệnh CLI vào clipboard!';
+        } catch (e) {
+          const range = document.createRange();
+          range.selectNodeContents(cliText);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          copyFeedback.textContent = 'Đã bôi đen lệnh — bấm Ctrl+C (hoặc Cmd+C) để sao chép.';
+        }
+        setTimeout(function () { copyFeedback.textContent = ''; }, 3500);
+      });
+    })();
+  </script>
+</body>
+</html>

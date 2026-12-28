@@ -39,6 +39,7 @@ DEFAULT_HTML_FILES = [
     PROJECT_ROOT / "sites" / "home_google_sites.html",
     PROJECT_ROOT / "sites" / "agents_google_sites.html",
     PROJECT_ROOT / "sites" / "benchmark_google_sites.html",
+    PROJECT_ROOT / "sites" / "drive_webhook_google_sites.html",
 ]
 
 DEFAULT_DRIVE_ROOT_ID = "1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g"
