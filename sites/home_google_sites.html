@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XMasterAI TMĐ — Trang Chủ Hệ Sinh Thái Social Agency Agent (Google Sites Embed)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #0b1220;
+      --bg-surface: #111b2e;
+      --bg-card: #16233b;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-accent: rgba(56, 189, 248, 0.42);
+      --ink-primary: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-dark: #0284c7;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --emerald: #34d399;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .home-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 28px;
+    }
+
+    .hero-card {
+      background: linear-gradient(155deg, #132038 0%, #0d1628 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan-dark), #0369a1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .sync-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+    }
+
+    .hero-headline {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3vw, 31px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .hero-desc {
+      margin: 0 0 22px;
+      max-width: 780px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .cta-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-colab {
+      background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+      color: #0b1220;
+      box-shadow: 0 8px 22px -6px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-colab:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-drive {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--border-accent);
+      color: var(--cyan);
+    }
+
+    .btn-drive:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(148, 163, 184, 0.5);
+      color: var(--ink-primary);
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(11, 18, 32, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .meta-strip code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .pillar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .pillar-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .pillar-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .pillar-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 780px) {
+      .hero-card {
+        padding: 20px 18px;
+      }
+
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="home-wrap">
+    <section class="hero-card" aria-label="XMasterAI TMĐ Social Media Agency Home">
+      <div class="brand-row">
+        <div class="brand-id">
+          <div class="brand-badge" aria-hidden="true">XM</div>
+          <div>
+            <div class="brand-title">XMasterAI TMĐ · Social Media Agency Agent</div>
+            <div class="brand-sub">Con đường làm chủ. Thực học - Thực hành AI mở rộng. · Thầy Trương Minh Điệp</div>
+          </div>
+        </div>
+        <span id="colab-sync-status" class="sync-chip">Notebook_Sync_Log: SYNCED</span>
+      </div>
+
+      <h1 class="hero-headline">
+        Trung tâm Điều phối 5 Tác tử AI Xây kênh Đa nền tảng
+      </h1>
+      <p class="hero-desc">
+        Tự động hóa trọn quy trình từ chiến lược từ khóa SEO, biên kịch 9:16 &amp; 16:9, kiểm duyệt chính sách &amp; công khai Affiliate minh bạch, đến sản xuất video Faceless (Edge-TTS + Faster-Whisper + FFmpeg) và lưu đồng bộ 6 thư mục trên Google Drive.
+      </p>
+
+      <div class="cta-bar">
+        <!-- COLAB_GRADIO_BTN_START -->
+        <a
+          id="btn-open-colab-gradio"
+          class="btn btn-colab"
+          href="https://colab.research.google.com/drive/1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4?usp=sharing"
+          target="_blank"
+          rel="noopener"
+        >
+          Mở Colab Gradio
+        </a>
+        <!-- COLAB_GRADIO_BTN_END -->
+
+        <a
+          class="btn btn-drive"
+          href="https://drive.google.com/drive/folders/1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g?usp=sharing"
+          target="_blank"
+          rel="noopener"
+        >
+          Kho Google Drive (6 Thư mục)
+        </a>
+
+        <a
+          class="btn btn-ghost"
+          href="https://github.com/trungcapphothong/xmasterai-social-agency"
+          target="_blank"
+          rel="noopener"
+        >
+          Mã nguồn GitHub
+        </a>
+      </div>
+
+      <div class="meta-strip">
+        <div>
+          Nguồn <code>00_Quan_Tri_He_Thong</code> · File ID:
+          <code id="colab-file-id">1mxwIeBCX8KXCyo60x21hP9pKLRR2Pnr4</code>
+        </div>
+        <div>
+          Đối chiếu: <code>Notebook_Sync_Log</code> · Cập nhật:
+          <code id="colab-sync-time">2026-12-28T10:06:10.645Z</code>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-card">
+          <span class="pillar-tag">AGENTS · 5 TÁC TỬ AI</span>
+          <h3>Strategist → Archivist</h3>
+          <p>Lập lịch 30 ngày (50/30/20), viết kịch bản chuẩn Hook 3s, kiểm duyệt MMO &amp; gắn nhãn #QuangCao minh bạch.</p>
+        </article>
+        <article class="pillar-card">
+          <span class="pillar-tag">BENCHMARK · 05_Thong_Ke_Va_Phan_Tich</span>
+          <h3>Giám sát KPI &amp; Kiểm chứng</h3>
+          <p>Theo dõi CTR, Hook 3s, doanh thu Affiliate/thuế TNCN 10% và báo cáo kiểm định tự động từng cell Colab.</p>
+        </article>
+        <article class="pillar-card">
+          <span class="pillar-tag">HYBRID LOCAL–CLOUD</span>
+          <h3>Ollama LAN + n8n + Drive</h3>
+          <p>Ưu tiên Ollama/Gemma nội bộ 0 Credit, chuyển render FFmpeg nặng sang n8n hoặc Ubuntu Home Server.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

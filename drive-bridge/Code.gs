@@ -82,6 +82,17 @@ function setupAgencyWorkspace() {
         'Liên kết Drive',
       ]);
       sheet.setFrozenRows(1);
+      const nbSheet = ss.insertSheet('Notebook_Sync_Log');
+      nbSheet.appendRow([
+        'Thời gian (ISO)',
+        'Thư mục nguồn',
+        'Tên Notebook (.ipynb)',
+        'File ID',
+        'webViewLink',
+        'colabUrl',
+        'Trạng thái',
+      ]);
+      nbSheet.setFrozenRows(1);
       const file = DriveApp.getFileById(ss.getId());
       file.moveTo(adminFolder);
       logSheetId = ss.getId();
@@ -103,7 +114,41 @@ function setupAgencyWorkspace() {
 }
 
 /**
- * GET Endpoint: Kiểm tra trạng thái hoạt động (Healthcheck) cho Vercel Web App & GitHub Actions.
+ * Tìm tệp .ipynb mới nhất trong thư mục 00_Quan_Tri_He_Thong và chuẩn hóa colabUrl.
+ */
+function findLatestNotebookInAdmin_(rootFolder) {
+  const adminIt = rootFolder.getFoldersByName('00_Quan_Tri_He_Thong');
+  if (!adminIt.hasNext()) return null;
+  const adminFolder = adminIt.next();
+  const files = adminFolder.getFiles();
+  let latest = null;
+
+  while (files.hasNext()) {
+    const f = files.next();
+    const name = f.getName();
+    const mime = f.getMimeType();
+    if (name.toLowerCase().endsWith('.ipynb') || mime === 'application/vnd.google.colaboratory') {
+      if (!latest || f.getLastUpdated().getTime() > latest.getLastUpdated().getTime()) {
+        latest = f;
+      }
+    }
+  }
+  if (!latest) return null;
+  const fid = latest.getId();
+  return {
+    fileId: fid,
+    fileName: latest.getName(),
+    mimeType: latest.getMimeType(),
+    webViewLink: latest.getUrl(),
+    colabUrl: 'https://colab.research.google.com/drive/' + fid + '?usp=sharing',
+    modifiedTime: latest.getLastUpdated().toISOString(),
+    sourceFolder: '00_Quan_Tri_He_Thong',
+    logSheetTab: 'Notebook_Sync_Log',
+  };
+}
+
+/**
+ * GET Endpoint: Kiểm tra trạng thái hoạt động (Healthcheck) và trả về latestNotebook trong 00_Quan_Tri_He_Thong.
  * Không tiết lộ token bí mật.
  */
 function doGet(e) {
@@ -119,6 +164,8 @@ function doGet(e) {
       existingFolders.push({ name: f.getName(), id: f.getId() });
     }
 
+    const latestNotebook = findLatestNotebookInAdmin_(rootFolder);
+
     return buildJsonResponse_({
       ok: true,
       service: SERVICE_NAME,
@@ -128,6 +175,7 @@ function doGet(e) {
       rootFolderName: rootFolder.getName(),
       standardFoldersExpected: STANDARD_FOLDERS,
       foldersFound: existingFolders.length,
+      latestNotebook: latestNotebook,
       logSheetConfigured: Boolean(props.getProperty('LOG_SHEET_ID')),
       tokenConfigured: Boolean(props.getProperty('AGENCY_API_TOKEN')),
       timestamp: new Date().toISOString(),
