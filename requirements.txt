@@ -1,18 +1,19 @@
+# Core Web GUI & Multi-Agent Runtime
+gradio>=4.44.0
 pydantic>=2.6.0
 PyYAML>=6.0.1
+jsonschema>=4.22.0
+requests>=2.32.0
+
+# Document & Media Pipeline (Ubuntu Server / Google Colab)
 python-docx>=1.1.0
 Pillow>=10.0.0
 edge-tts>=6.1.12
+
+# Google Drive API v3 (OAuth2 / Service Account / Google Colab)
+google-api-python-client>=2.140.0
+google-auth>=2.30.0
+google-auth-oauthlib>=1.2.1
+
+# Testing
 pytest>=8.0.0
-
-# Optional: Google Drive API v3 (OAuth2 / Service Account) cho triển khai máy chủ cục bộ
-# google-api-python-client>=2.140.0
-# google-auth>=2.30.0
-# google-auth-oauthlib>=1.2.1
-
-# Optional: Nhận diện giọng nói & tách phụ đề Faster-Whisper
-# faster-whisper>=1.0.3
-
-# Optional: Kết nối LLM Cloud (Gemini / OpenAI) hoặc dùng Ollama nội bộ (0 Credit)
-# google-genai>=1.0.0
-# openai>=1.40.0
