@@ -61,6 +61,55 @@ def get_colab_secret_or_env(key: str, default: str = "") -> str:
     return os.environ.get(key, default).strip()
 
 
+def load_colab_secrets_bundle() -> Dict[str, str]:
+    """Nạp an toàn các biến cần thiết cho Google Colab (tuyệt đối không in giá trị secret)."""
+    keys_defaults = {
+        "GITHUB_TOKEN": "",
+        "API_TOKEN": "",
+        "APPS_SCRIPT_WEBHOOK_URL": "",
+        "DRIVE_ROOT_FOLDER_ID": DEFAULT_DRIVE_ROOT_ID,
+        "ACCOUNT_EMAIL": "trungcapphothong@gmail.com",
+        "OLLAMA_BASE_URL": "http://192.168.1.168:11434",
+        "GEMINI_API_KEY": "",
+        "N8N_WEBHOOK_URL": "https://thaydiep.app.n8n.cloud/webhook/xmasterai-social-agency",
+    }
+    bundle: Dict[str, str] = {}
+    for k, default in keys_defaults.items():
+        val = get_colab_secret_or_env(k, default)
+        bundle[k] = val
+        if val:
+            os.environ[k] = val
+    # Đồng bộ bí danh APPS_SCRIPT_API_TOKEN nếu chỉ đặt API_TOKEN
+    if bundle["API_TOKEN"] and not os.environ.get("APPS_SCRIPT_API_TOKEN"):
+        os.environ["APPS_SCRIPT_API_TOKEN"] = bundle["API_TOKEN"]
+    return bundle
+
+
+def sync_github_repo_safe(
+    repo_slug: str = "trungcapphothong/xmasterai-social-agency",
+    branch: str = "main",
+    target_dir: Path = Path("/content/xmasterai-social-agency"),
+    github_token: str = "",
+) -> Path:
+    """Clone hoặc pull repo hỗ trợ cả public lẫn private mà không lưu GITHUB_TOKEN vào .git/config."""
+    import base64
+    import subprocess
+
+    public_url = f"https://github.com/{repo_slug}.git"
+    git_prefix = ["git"]
+    if github_token.strip():
+        basic = base64.b64encode(f"x-access-token:{github_token.strip()}".encode("utf-8")).decode("ascii")
+        git_prefix = ["git", "-c", f"http.extraheader=AUTHORIZATION: basic {basic}"]
+
+    if not target_dir.exists():
+        subprocess.run([*git_prefix, "clone", "--branch", branch, public_url, str(target_dir)], check=True)
+    else:
+        subprocess.run([*git_prefix, "-C", str(target_dir), "fetch", "origin", branch], check=True)
+        subprocess.run(["git", "-C", str(target_dir), "checkout", branch], check=True)
+        subprocess.run([*git_prefix, "-C", str(target_dir), "pull", "--ff-only", "origin", branch], check=True)
+    return target_dir
+
+
 def run_colab_workflow(
     topic: str = "Công thức Prompt R-C-D-S-O giúp giáo viên soạn giáo án CV 5512 nhanh gấp 5 lần",
     platform: str = "YouTube",

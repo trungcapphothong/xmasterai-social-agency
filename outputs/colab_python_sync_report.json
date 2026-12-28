@@ -1,0 +1,81 @@
+{
+  "target_colab_id": "1SbhnM6bsdDHT5ehldGnSPMYPy3KlcFoS",
+  "notebook_path": "/home/antigravity/xmasterai-social-agency/notebooks/XMasterAI_Social_Agency_Colab.ipynb",
+  "verified_at": "2026-12-28T10:42:31.556028+00:00",
+  "drive_root_folder_id": "1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g",
+  "summary": {
+    "total_cells": 6,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 2,
+    "overall_status": "PASS"
+  },
+  "cells": [
+    {
+      "index": 0,
+      "cell_id": "xma-cell-01",
+      "cell_type": "markdown",
+      "title": "# XMasterAI TMĐ — Chạy & Đồng bộ Python trên Google Colab (Gradio + 6 Thư mục Dr",
+      "ast_status": "SKIPPED",
+      "exec_status": "SKIPPED",
+      "duration_ms": 0,
+      "output_summary": "Markdown documentation cell",
+      "artifacts": []
+    },
+    {
+      "index": 1,
+      "cell_id": "xma-cell-02",
+      "cell_type": "code",
+      "title": "# BƯỚC 1: Đọc Secrets an toàn (userdata / os.environ), clone/pull repo (public &",
+      "ast_status": "PASS",
+      "exec_status": "PASS",
+      "duration_ms": 2,
+      "output_summary": "[OK] Repo: /home/antigravity/xmasterai-social-agency | Private token: Public mode | FFmpeg: /usr/bin/ffmpeg",
+      "artifacts": []
+    },
+    {
+      "index": 2,
+      "cell_id": "xma-cell-03",
+      "cell_type": "code",
+      "title": "# BƯỚC 2: Mount /content/drive & xác thực Google Drive API v3 (supportsAllDrives",
+      "ast_status": "PASS",
+      "exec_status": "PASS",
+      "duration_ms": 0,
+      "output_summary": "[OK] 05_Thong_Ke_Va_Phan_Tich     -> dryrun-05-05_Thong_Ke_Va_Phan_Tich",
+      "artifacts": []
+    },
+    {
+      "index": 3,
+      "cell_id": "xma-cell-04",
+      "cell_type": "code",
+      "title": "# BƯỚC 3: Kiểm tra Ollama/Gemma LAN (fallback offline) & chạy --dry-run cho rend",
+      "ast_status": "PASS",
+      "exec_status": "PASS",
+      "duration_ms": 2433,
+      "output_summary": "Kết quả tổng thể: SYNC_PASS (DRY-RUN) | Time: 2026-12-28T10:42:29.096788+00:00",
+      "artifacts": []
+    },
+    {
+      "index": 4,
+      "cell_id": "xma-cell-05",
+      "cell_type": "code",
+      "title": "# BƯỚC 4: Chạy Smoke-test 5 Agent + Video Agency 4 Giai Đoạn & Schema",
+      "ast_status": "PASS",
+      "exec_status": "PASS",
+      "duration_ms": 74,
+      "output_summary": "[PASS] Video Agency 4-Stage (16:9): XMA-VID4S-20261228-104229 | Shots: 10 | Human Gate: AWAITING_HUMAN_APPROVAL",
+      "artifacts": []
+    },
+    {
+      "index": 5,
+      "cell_id": "xma-cell-06",
+      "cell_type": "code",
+      "title": "# BƯỚC 5: Khởi chạy giao diện Gradio 5 Tab (share=True trên Colab) và in Public ",
+      "ast_status": "PASS",
+      "exec_status": "SKIPPED",
+      "duration_ms": 2374,
+      "output_summary": "[SKIPPED] Gradio 5-Tab UI khởi tạo thành công (98 thành phần).",
+      "artifacts": []
+    }
+  ]
+}
