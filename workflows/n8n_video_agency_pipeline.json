@@ -1,0 +1,196 @@
+{
+  "name": "XMasterAI TMĐ — AI Video Production Agency (4 Giai Đoạn: Ý tưởng -> Video dài)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "meta": {
+    "owner": "Thầy Trương Minh Điệp (trungcapphothong@gmail.com)",
+    "ecosystem": "XMasterAI TMĐ — Con đường làm chủ. Thực học - Thực hành AI mở rộng.",
+    "n8n_host": "https://thaydiep.app.n8n.cloud",
+    "drive_root_folder_id": "1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g",
+    "log_sheet_tab": "Notebook_Sync_Log",
+    "security_note": "Mọi API key/token đọc từ biến môi trường n8n ($env.*), không hardcode secret."
+  },
+  "nodes": [
+    {
+      "id": "node-01-webhook",
+      "name": "1. Webhook Trigger (4-Stage Video Agency)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xmasterai-video-agency-4stage",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-02-validate",
+      "name": "2. Kiểm tra Brief 6 Yếu tố & Chuẩn bị Shot Queue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 300],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst plan = body.plan || body;\nif (!plan.brief_6_yeu_to || !Array.isArray(plan.shot_list) || plan.shot_list.length === 0) {\n  throw new Error('Thiếu brief_6_yeu_to hoặc shot_list trong payload 4 giai đoạn.');\n}\nconst lufs = Number(plan.timeline_qc?.target_lufs ?? -15);\nif (lufs < -16 || lufs > -14) {\n  throw new Error('target_lufs phải nằm trong khoảng -14 đến -16 LUFS.');\n}\nreturn [{\n  json: {\n    project_id: plan.meta?.project_id || ('XMA-VID-' + Date.now()),\n    aspect_ratio: plan.brief_6_yeu_to.ty_le_khung_hinh || '9:16',\n    target_lufs: lufs,\n    audio_plan: plan.audio_plan,\n    shot_list: plan.shot_list,\n    script_2_cot: plan.script_2_cot,\n    timeline_qc: plan.timeline_qc,\n    drive_routing: plan.drive_routing,\n    work_dir: '/srv/xmasterai-worker/jobs/' + (plan.meta?.project_id || 'job'),\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-03-audio-first",
+      "name": "3. Giai đoạn 2A — Tạo Âm thanh Trước (Edge-TTS / Minimax / ElevenLabs / FPT / Vbee)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "parameters": {
+        "command": "mkdir -p \"{{$json.work_dir}}/audio\" \"{{$json.work_dir}}/shots\" \"{{$json.work_dir}}/frames\" && echo \"[AUDIO-FIRST] Provider={{$json.audio_plan.vo_provider}} Voice={{$json.audio_plan.vo_voice}} -> locking VO duration before video generation\""
+      }
+    },
+    {
+      "id": "node-04-expand-shots",
+      "name": "4. Tách Danh sách Shot S01..Sn",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300],
+      "parameters": {
+        "jsCode": "const job = $('2. Kiểm tra Brief 6 Yếu tố & Chuẩn bị Shot Queue').first().json;\nreturn job.shot_list.map((shot, idx) => ({\n  json: {\n    project_id: job.project_id,\n    work_dir: job.work_dir,\n    aspect_ratio: job.aspect_ratio,\n    shot_index: idx + 1,\n    total_shots: job.shot_list.length,\n    ...shot\n  }\n}));"
+      }
+    },
+    {
+      "id": "node-05-loop-shots",
+      "name": "5. Vòng lặp Từng Shot (S01..Sn)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1160, 300],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "node-06-gen-shot",
+      "name": "6. Giai đoạn 2B — Sinh Shot 3-8s (Kling / Vivideo / VidSpot / ComfyUI) theo Final Frame",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1420, 180],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.VIDEO_WORKER_ENDPOINT || 'http://192.168.1.168:8090/render-shot'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{'Bearer ' + ($env.VIDEO_API_KEY || '')}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ project_id: $json.project_id, shot_id: $json.shot_id, duration_sec: $json.duration_sec, provider: $json.video_provider, final_frame_ref: $json.final_frame_ref, prompt_v1: $json.prompt_variants.v1, fallback_v4: $json.prompt_variants.v4, output_mp4: $json.work_dir + '/shots/' + $json.shot_id + '.mp4' }) }}"
+      }
+    },
+    {
+      "id": "node-07-extract-final-frame",
+      "name": "7. FFmpeg Trích Final Frame cho Shot Tiếp Theo",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1680, 180],
+      "parameters": {
+        "command": "ffmpeg -y -sseof -0.1 -i \"{{$json.work_dir}}/shots/{{$json.shot_id}}.mp4\" -frames:v 1 \"{{$json.work_dir}}/frames/{{$json.final_frame_output}}\""
+      }
+    },
+    {
+      "id": "node-08-ffmpeg-post",
+      "name": "8. Giai đoạn 3 — FFmpeg Ghép Timeline + LUT + Loudnorm (-15 LUFS) + Ducking + Phụ đề .SRT/.ASS",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1420, 440],
+      "parameters": {
+        "command": "JOB_DIR=\"{{$('2. Kiểm tra Brief 6 Yếu tố & Chuẩn bị Shot Queue').first().json.work_dir}}\"; TARGET_LUFS=\"{{$('2. Kiểm tra Brief 6 Yếu tố & Chuẩn bị Shot Queue').first().json.target_lufs}}\"; ffmpeg -y -f concat -safe 0 -i \"$JOB_DIR/shots_concat.txt\" -i \"$JOB_DIR/audio/vo_master.wav\" -stream_loop -1 -i \"$JOB_DIR/audio/bgm_cc0.wav\" -filter_complex \"[0:v]eq=contrast=1.04:saturation=1.05,ass='$JOB_DIR/audio/subtitles_safezone.ass',format=yuv420p[vout];[1:a]loudnorm=I=${TARGET_LUFS}:TP=-1.5:LRA=11[vo];[2:a]volume=0.10[bgm];[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95:level=disabled[aout]\" -map \"[vout]\" -map \"[aout]\" -c:v libx264 -crf 21 -preset medium -c:a aac -b:a 192k -movflags +faststart \"$JOB_DIR/final_master.mp4\""
+      }
+    },
+    {
+      "id": "node-09-qc-report",
+      "name": "9. Giai đoạn 4A — Tổng hợp qc_report.json & Kiểm tra Nhãn AI / Bản quyền",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1680, 440],
+      "parameters": {
+        "jsCode": "const job = $('2. Kiểm tra Brief 6 Yếu tố & Chuẩn bị Shot Queue').first().json;\nreturn [{\n  json: {\n    project_id: job.project_id,\n    qc_status: 'AWAITING_HUMAN_APPROVAL',\n    target_lufs: job.target_lufs,\n    ai_content_label: job.timeline_qc.ai_content_label,\n    copyright_status: job.timeline_qc.copyright_status,\n    human_gate_required: true,\n    reviewer: 'Thầy Trương Minh Điệp (trungcapphothong@gmail.com)',\n    drive_routing: job.drive_routing,\n    generated_at: new Date().toISOString()\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-10-human-gate",
+      "name": "10. CỔNG DỪNG HUMAN-IN-THE-LOOP (Chờ Thầy Điệp Phê Duyệt Trước Xuất Bản)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1940, 440],
+      "parameters": {
+        "resume": "webhook",
+        "options": {
+          "webhookSuffix": "approve-xmasterai-video"
+        }
+      }
+    },
+    {
+      "id": "node-11-archive-drive",
+      "name": "11. Đồng bộ Báo cáo QC vào Google Drive (drive-bridge/Code.gs)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2200, 440],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.APPS_SCRIPT_WEBHOOK_URL}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "text/plain;charset=utf-8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ token: $env.API_TOKEN, rootFolderId: '1SajCK4H8xuqR4nNwoEdSXtvRzrRDuu0g', folder: '05_Thong_Ke_Va_Phan_Tich', fileName: $json.project_id + '_qc_report.json', mimeType: 'application/json', content: JSON.stringify($json, null, 2), overwrite: true }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "1. Webhook Trigger (4-Stage Video Agency)": {
+      "main": [[{ "node": "2. Kiểm tra Brief 6 Yếu tố & Chuẩn bị Shot Queue", "type": "main", "index": 0 }]]
+    },
+    "2. Kiểm tra Brief 6 Yếu tố & Chuẩn bị Shot Queue": {
+      "main": [[{ "node": "3. Giai đoạn 2A — Tạo Âm thanh Trước (Edge-TTS / Minimax / ElevenLabs / FPT / Vbee)", "type": "main", "index": 0 }]]
+    },
+    "3. Giai đoạn 2A — Tạo Âm thanh Trước (Edge-TTS / Minimax / ElevenLabs / FPT / Vbee)": {
+      "main": [[{ "node": "4. Tách Danh sách Shot S01..Sn", "type": "main", "index": 0 }]]
+    },
+    "4. Tách Danh sách Shot S01..Sn": {
+      "main": [[{ "node": "5. Vòng lặp Từng Shot (S01..Sn)", "type": "main", "index": 0 }]]
+    },
+    "5. Vòng lặp Từng Shot (S01..Sn)": {
+      "main": [
+        [{ "node": "8. Giai đoạn 3 — FFmpeg Ghép Timeline + LUT + Loudnorm (-15 LUFS) + Ducking + Phụ đề .SRT/.ASS", "type": "main", "index": 0 }],
+        [{ "node": "6. Giai đoạn 2B — Sinh Shot 3-8s (Kling / Vivideo / VidSpot / ComfyUI) theo Final Frame", "type": "main", "index": 0 }]
+      ]
+    },
+    "6. Giai đoạn 2B — Sinh Shot 3-8s (Kling / Vivideo / VidSpot / ComfyUI) theo Final Frame": {
+      "main": [[{ "node": "7. FFmpeg Trích Final Frame cho Shot Tiếp Theo", "type": "main", "index": 0 }]]
+    },
+    "7. FFmpeg Trích Final Frame cho Shot Tiếp Theo": {
+      "main": [[{ "node": "5. Vòng lặp Từng Shot (S01..Sn)", "type": "main", "index": 0 }]]
+    },
+    "8. Giai đoạn 3 — FFmpeg Ghép Timeline + LUT + Loudnorm (-15 LUFS) + Ducking + Phụ đề .SRT/.ASS": {
+      "main": [[{ "node": "9. Giai đoạn 4A — Tổng hợp qc_report.json & Kiểm tra Nhãn AI / Bản quyền", "type": "main", "index": 0 }]]
+    },
+    "9. Giai đoạn 4A — Tổng hợp qc_report.json & Kiểm tra Nhãn AI / Bản quyền": {
+      "main": [[{ "node": "10. CỔNG DỪNG HUMAN-IN-THE-LOOP (Chờ Thầy Điệp Phê Duyệt Trước Xuất Bản)", "type": "main", "index": 0 }]]
+    },
+    "10. CỔNG DỪNG HUMAN-IN-THE-LOOP (Chờ Thầy Điệp Phê Duyệt Trước Xuất Bản)": {
+      "main": [[{ "node": "11. Đồng bộ Báo cáo QC vào Google Drive (drive-bridge/Code.gs)", "type": "main", "index": 0 }]]
+    }
+  }
+}

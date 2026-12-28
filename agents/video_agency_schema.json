@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thaydiep.pro/schemas/xmasterai-video-agency-4stage.schema.json",
+  "title": "XMasterAI TMĐ — AI Video Production Agency Agent (4 Giai Đoạn) Output Schema",
+  "description": "JSON Schema chuẩn hóa đầu ra 4 giai đoạn (Ý tưởng -> Video dài) gồm brief_6_yeu_to, character_sheet, script_2_cot, shot_list (Final Frame Method + v1..v4), audio_plan, timeline_qc (LUT, -14..-16 LUFS, Human-in-the-loop) và drive_routing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "brief_6_yeu_to",
+    "character_sheet",
+    "script_2_cot",
+    "shot_list",
+    "audio_plan",
+    "timeline_qc",
+    "drive_routing"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["project_id", "generated_at", "brand", "owner", "llm_route", "workflow_version"],
+      "properties": {
+        "project_id": { "type": "string", "minLength": 4 },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "brand": { "type": "string" },
+        "owner": { "type": "string" },
+        "llm_route": { "type": "string" },
+        "workflow_version": { "type": "string" }
+      }
+    },
+    "brief_6_yeu_to": {
+      "type": "object",
+      "required": [
+        "chu_de_muc_tieu",
+        "khan_gia_muc_tieu",
+        "ty_le_khung_hinh",
+        "thoi_luong_muc_tieu_giay",
+        "phong_cach_va_giong_dieu",
+        "nen_tang_va_cta",
+        "kiem_tien_va_minh_bach"
+      ],
+      "properties": {
+        "chu_de_muc_tieu": { "type": "string", "minLength": 5 },
+        "khan_gia_muc_tieu": { "type": "string", "minLength": 5 },
+        "ty_le_khung_hinh": { "type": "string", "enum": ["16:9", "9:16"] },
+        "thoi_luong_muc_tieu_giay": { "type": "integer", "minimum": 15, "maximum": 1800 },
+        "phong_cach_va_giong_dieu": { "type": "string", "minLength": 5 },
+        "nen_tang_va_cta": { "type": "string", "minLength": 5 },
+        "kiem_tien_va_minh_bach": { "type": "string", "minLength": 5 }
+      }
+    },
+    "character_sheet": {
+      "type": "object",
+      "required": [
+        "character_id",
+        "ten_nhan_vat",
+        "mo_ta_ngoai_hinh_co_dinh",
+        "trang_phuc_co_dinh",
+        "boi_canh_va_anh_sang",
+        "bang_mau_thuong_hieu",
+        "negative_constraints"
+      ],
+      "properties": {
+        "character_id": { "type": "string" },
+        "ten_nhan_vat": { "type": "string" },
+        "mo_ta_ngoai_hinh_co_dinh": { "type": "string" },
+        "trang_phuc_co_dinh": { "type": "string" },
+        "boi_canh_va_anh_sang": { "type": "string" },
+        "bang_mau_thuong_hieu": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "negative_constraints": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "script_2_cot": {
+      "type": "object",
+      "required": [
+        "toc_do_doc_tu_moi_giay",
+        "ngan_sach_tu_min",
+        "ngan_sach_tu_max",
+        "tong_so_tu_thuc_te",
+        "nguyen_tac_moi_cau_mot_canh",
+        "rows"
+      ],
+      "properties": {
+        "toc_do_doc_tu_moi_giay": { "type": "number", "minimum": 2.5, "maximum": 3.0 },
+        "ngan_sach_tu_min": { "type": "integer", "minimum": 30 },
+        "ngan_sach_tu_max": { "type": "integer", "minimum": 40 },
+        "tong_so_tu_thuc_te": { "type": "integer", "minimum": 10 },
+        "nguyen_tac_moi_cau_mot_canh": { "type": "boolean", "const": true },
+        "rows": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["shot_id", "time_range", "hinh_anh", "am_thanh", "so_tu", "thoi_luong_uoc_tinh_giay"],
+            "properties": {
+              "shot_id": { "type": "string", "pattern": "^S[0-9]{2,}$" },
+              "time_range": { "type": "string" },
+              "hinh_anh": { "type": "string", "minLength": 5 },
+              "am_thanh": { "type": "string", "minLength": 5 },
+              "so_tu": { "type": "integer", "minimum": 3 },
+              "thoi_luong_uoc_tinh_giay": { "type": "number", "minimum": 3.0, "maximum": 8.0 }
+            }
+          }
+        }
+      }
+    },
+    "shot_list": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "shot_id",
+          "duration_sec",
+          "final_frame_ref",
+          "final_frame_output",
+          "camera_motion",
+          "video_provider",
+          "prompt_variants"
+        ],
+        "properties": {
+          "shot_id": { "type": "string", "pattern": "^S[0-9]{2,}$" },
+          "duration_sec": { "type": "number", "minimum": 3.0, "maximum": 8.0 },
+          "final_frame_ref": { "type": "string" },
+          "final_frame_output": { "type": "string" },
+          "camera_motion": { "type": "string" },
+          "video_provider": {
+            "type": "string",
+            "enum": ["ffmpeg-local", "kling", "vivideo", "vidspot-ai", "comfyui"]
+          },
+          "prompt_variants": {
+            "type": "object",
+            "required": ["v1", "v2", "v3", "v4"],
+            "properties": {
+              "v1": { "type": "string", "minLength": 10 },
+              "v2": { "type": "string", "minLength": 10 },
+              "v3": { "type": "string", "minLength": 10 },
+              "v4": { "type": "string", "minLength": 10 }
+            }
+          }
+        }
+      }
+    },
+    "audio_plan": {
+      "type": "object",
+      "required": [
+        "audio_first_order",
+        "vo_provider",
+        "vo_voice",
+        "vo_speed_words_per_sec",
+        "sfx_cues",
+        "bgm_track_policy",
+        "bgm_ducking_ratio"
+      ],
+      "properties": {
+        "audio_first_order": { "type": "boolean", "const": true },
+        "vo_provider": {
+          "type": "string",
+          "enum": ["edge-tts", "minimax-speech-2.8-hd", "elevenlabs", "fpt-ai", "vbee"]
+        },
+        "vo_voice": { "type": "string" },
+        "vo_speed_words_per_sec": { "type": "number", "minimum": 2.5, "maximum": 3.0 },
+        "sfx_cues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["shot_id", "sfx_name", "license"],
+            "properties": {
+              "shot_id": { "type": "string" },
+              "sfx_name": { "type": "string" },
+              "license": { "type": "string" }
+            }
+          }
+        },
+        "bgm_track_policy": { "type": "string" },
+        "bgm_ducking_ratio": { "type": "number", "minimum": 0.05, "maximum": 0.15 }
+      }
+    },
+    "timeline_qc": {
+      "type": "object",
+      "required": [
+        "lut_profile",
+        "target_lufs",
+        "true_peak_dbtp",
+        "ducking_enabled",
+        "subtitle_formats",
+        "subtitle_safe_zone",
+        "ai_content_label",
+        "copyright_status",
+        "affiliate_disclosure_checked",
+        "human_in_the_loop_gate",
+        "qc_checklist"
+      ],
+      "properties": {
+        "lut_profile": { "type": "string" },
+        "target_lufs": { "type": "number", "minimum": -16.0, "maximum": -14.0 },
+        "true_peak_dbtp": { "type": "number", "maximum": -1.0 },
+        "ducking_enabled": { "type": "boolean" },
+        "subtitle_formats": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "enum": [".SRT", ".ASS"] }
+        },
+        "subtitle_safe_zone": { "type": "boolean" },
+        "ai_content_label": { "type": "string" },
+        "copyright_status": { "type": "string", "enum": ["PASS", "WARN", "BLOCKED"] },
+        "affiliate_disclosure_checked": { "type": "boolean" },
+        "human_in_the_loop_gate": {
+          "type": "object",
+          "required": ["required", "status", "reviewer", "stop_before_publish"],
+          "properties": {
+            "required": { "type": "boolean", "const": true },
+            "status": {
+              "type": "string",
+              "enum": ["AWAITING_HUMAN_APPROVAL", "APPROVED", "REJECTED"]
+            },
+            "reviewer": { "type": "string" },
+            "stop_before_publish": { "type": "boolean", "const": true }
+          }
+        },
+        "qc_checklist": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["item", "passed", "note"],
+            "properties": {
+              "item": { "type": "string" },
+              "passed": { "type": "boolean" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "drive_routing": {
+      "type": "object",
+      "required": [
+        "root_folder_id",
+        "script_folder",
+        "media_folder",
+        "qc_report_folder",
+        "log_sheet_tab",
+        "n8n_webhook_url",
+        "artifacts"
+      ],
+      "properties": {
+        "root_folder_id": { "type": "string", "minLength": 10 },
+        "script_folder": { "type": "string", "const": "02_Kich_Ban_Va_Content" },
+        "media_folder": { "type": "string", "const": "03_Media_Va_Video_Output" },
+        "qc_report_folder": { "type": "string", "const": "05_Thong_Ke_Va_Phan_Tich" },
+        "log_sheet_tab": { "type": "string", "const": "Notebook_Sync_Log" },
+        "n8n_webhook_url": { "type": "string" },
+        "artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["folder", "fileName", "mimeType"],
+            "properties": {
+              "folder": {
+                "type": "string",
+                "enum": [
+                  "00_Quan_Tri_He_Thong",
+                  "01_Ke_Hoach_Va_SEO",
+                  "02_Kich_Ban_Va_Content",
+                  "03_Media_Va_Video_Output",
+                  "04_Affiliate_Va_Kiem_Tien",
+                  "05_Thong_Ke_Va_Phan_Tich"
+                ]
+              },
+              "fileName": { "type": "string" },
+              "mimeType": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

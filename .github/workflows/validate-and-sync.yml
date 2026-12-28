@@ -40,6 +40,9 @@ jobs:
             "agents/prompts/agency_prompts.json"
             "agents/schemas/output_schema.json"
             "agents/pipeline.py"
+            "agents/video_agency_system_prompt.md"
+            "agents/video_agency_schema.json"
+            "agents/video_agency_engine.py"
             "apps/colab_runner.py"
             "apps/gradio_app.py"
             "apps/web/index.html"
@@ -53,7 +56,9 @@ jobs:
             "sites/agents_google_sites.html"
             "sites/benchmark_google_sites.html"
             "sites/drive_webhook_google_sites.html"
+            "workflows/n8n_video_agency_pipeline.json"
             "scripts/update_sites_colab_url.py"
+            "scripts/sync_notebooks_cli.py"
             "scripts/push_github.sh"
           )
           for f in "${REQUIRED_FILES[@]}"; do
@@ -72,9 +77,10 @@ jobs:
       - name: Cài phụ thuộc kiểm thử và chạy py_compile + Schema + Smoke-test 5 Agent
         run: |
           python3 -m pip install --quiet jsonschema requests
-          python3 -m py_compile apps/gradio_app.py apps/colab_runner.py agents/pipeline.py scripts/update_sites_colab_url.py
+          python3 -m py_compile apps/gradio_app.py apps/colab_runner.py agents/pipeline.py agents/video_agency_engine.py scripts/update_sites_colab_url.py scripts/sync_notebooks_cli.py
           find src -name "*.py" -exec python3 -m py_compile {} +
           python3 scripts/update_sites_colab_url.py
+          python3 scripts/sync_notebooks_cli.py --folder 00_Quan_Tri_He_Thong --dry-run --strict
           python3 apps/colab_runner.py --verify notebooks/1SbhnM6bsdDHT5ehldGnSPMYPy3KlcFoS_fixed.ipynb --no-exec
           python3 - <<'PY'
           import json

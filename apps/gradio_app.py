@@ -1470,6 +1470,159 @@ def build_gradio_app():
                 btn_send_n8n.click(_on_send_n8n, [state_payload, cfg_n8n, chk_n8n_dry], [n8n_result_json])
                 btn_refresh_hist.click(_history_rows, [], [history_df])
 
+            # ------------------------------------------------------------------
+            # TAB 5: AGENCY 4 GIAI ĐOẠN (Ý TƯỞNG -> VIDEO DÀI)
+            # ------------------------------------------------------------------
+            with gr.Tab("5. Agency 4 Giai Đoạn (Ý tưởng → Video dài)"):
+                from agents.video_agency_engine import (
+                    VIDEO_PROVIDERS,
+                    VO_PROVIDERS,
+                    build_qc_report,
+                    calculate_word_budget,
+                    dispatch_to_n8n_video_pipeline,
+                    generate_4stage_video_plan,
+                    render_two_column_script_md,
+                    sync_video_agency_artifacts,
+                )
+
+                state_video_plan = gr.State(value=None)
+                gr.Markdown(
+                    """
+                    ### AI Video Production Agency Agent (4 Giai Đoạn · Final Frame Method · Human-in-the-loop)
+                    **Giai đoạn 1:** Tiền kỳ & Kịch bản 2 cột (`2.5–3.0 từ/giây`, mỗi câu = 1 cảnh) → **Giai đoạn 2:** Âm thanh trước, Hình ảnh sau (nối cảnh `3–8s` bằng Final Frame + `v1..v4`) → **Giai đoạn 3:** Hậu kỳ FFmpeg (LUT, `-15 LUFS`, ducking 10%, `.SRT/.ASS`) → **Giai đoạn 4:** QC & Cổng duyệt **Human-in-the-loop**.
+                    """
+                )
+
+                with gr.Row():
+                    va_idea = gr.Textbox(
+                        label="Ý tưởng video (từ ngắn 60s đến video dài 10-15 phút)",
+                        value="Quy trình 4 giai đoạn biến 1 ý tưởng thành video AI chuyên nghiệp bằng XMasterAI TMĐ",
+                        lines=2,
+                        scale=3,
+                    )
+                    va_ratio = gr.Radio(label="Tỷ lệ khung hình", choices=["9:16", "16:9"], value="9:16", scale=1)
+
+                with gr.Row():
+                    va_duration = gr.Dropdown(
+                        label="Thời lượng mục tiêu (giây)",
+                        choices=[30, 60, 90, 180, 300, 600],
+                        value=60,
+                    )
+                    va_wps = gr.Slider(
+                        label="Tốc độ đọc tiếng Việt (từ/giây)",
+                        minimum=2.5,
+                        maximum=3.0,
+                        step=0.05,
+                        value=2.75,
+                    )
+                    va_vo_provider = gr.Dropdown(
+                        label="Nhà cung cấp Voice (Audio-First)",
+                        choices=VO_PROVIDERS,
+                        value="edge-tts",
+                    )
+                    va_vid_provider = gr.Dropdown(
+                        label="Nhà cung cấp Video Shot (3-8s)",
+                        choices=VIDEO_PROVIDERS,
+                        value="kling",
+                    )
+
+                with gr.Row():
+                    va_audience = gr.Textbox(
+                        label="Khán giả mục tiêu",
+                        value="Giáo viên, học sinh THPT/GDTX và người tự học công nghệ tại Việt Nam",
+                    )
+                    va_cta = gr.Textbox(
+                        label="Nền tảng & Call-to-Action (CTA)",
+                        value="YouTube / TikTok — Lưu video & tải tài liệu thực hành tại thaydiep.pro",
+                    )
+                    va_affiliate = gr.Checkbox(label="Kèm công khai Affiliate minh bạch", value=True)
+
+                va_budget_md = gr.Markdown(
+                    value="**Ngân sách ước tính:** `150–180 từ` (mục tiêu `165 từ`) · `10 shots` (~`6.0s/shot`, nối Final Frame Method)."
+                )
+
+                with gr.Row():
+                    btn_va_generate = gr.Button("Sinh Kế hoạch 4 Giai Đoạn", variant="primary")
+                    va_dry_run = gr.Checkbox(label="Chạy Dry-run khi lưu Drive / gửi n8n", value=True)
+                    btn_va_sync_drive = gr.Button("Lưu Drive (02_ / 03_ / 05_)")
+                    btn_va_send_n8n = gr.Button("Gửi Pipeline sang n8n")
+
+                va_status_md = gr.Markdown()
+                va_script_table = gr.Dataframe(
+                    headers=["Shot", "Thời gian", "Thời lượng (s)", "Hình ảnh (Visual & Final Frame)", "Âm thanh (1 câu = 1 cảnh)", "Số từ"],
+                    interactive=False,
+                    wrap=True,
+                )
+
+                with gr.Row():
+                    va_script_md = gr.Textbox(label="Kịch bản 2 cột (.MD -> 02_Kich_Ban_Va_Content)", lines=14)
+                    va_shot_list_json = gr.Code(label="shot_list.json (S01..Sn + Final Frame + v1..v4 -> 03_Media_Va_Video_Output)", language="json", lines=14)
+
+                with gr.Row():
+                    va_qc_json = gr.Code(label="qc_report.json (LUT, -15 LUFS, Human-in-the-loop -> 05_Thong_Ke_Va_Phan_Tich)", language="json", lines=12)
+                    va_action_out = gr.Code(label="Kết quả Lưu Drive / Gửi Webhook n8n", language="json", lines=12)
+
+                def _on_va_budget(dur, wps):
+                    b = calculate_word_budget(int(dur), float(wps))
+                    return (
+                        f"**Ngân sách ước tính ({b['duration_seconds']}s @ {b['words_per_sec']} từ/giây):** "
+                        f"`{b['min_words']}–{b['max_words']} từ` (mục tiêu `{b['target_words']} từ`) · "
+                        f"`{b['shot_count']} shots` (~`{b['avg_shot_sec']}s/shot`, nối Final Frame Method 3–8s)."
+                    )
+
+                def _on_va_generate(idea, ratio, dur, wps, vo_p, vid_p, aud, cta, aff, root_id):
+                    plan, meta = generate_4stage_video_plan(
+                        idea=idea,
+                        aspect_ratio=ratio,
+                        duration_seconds=int(dur),
+                        words_per_sec=float(wps),
+                        audience=aud,
+                        platform_cta=cta,
+                        vo_provider=vo_p,
+                        video_provider=vid_p,
+                        include_affiliate=aff,
+                        drive_root_folder_id=root_id,
+                    )
+                    table_rows = [
+                        [r["shot_id"], r["time_range"], r["thoi_luong_uoc_tinh_giay"], r["hinh_anh"], r["am_thanh"], r["so_tu"]]
+                        for r in plan["script_2_cot"]["rows"]
+                    ]
+                    status_txt = (
+                        f"**[HOÀN TẤT]** Project `{plan['meta']['project_id']}` | `{meta['shot_count']}` shots | "
+                        f"`{meta['total_words']}` từ (~`{meta['estimated_duration_sec']}s`) | "
+                        f"Human Gate: **`{meta['human_gate']}`** | {meta['schema_message']}"
+                    )
+                    return (
+                        plan,
+                        status_txt,
+                        table_rows,
+                        render_two_column_script_md(plan),
+                        json.dumps({"project_id": plan["meta"]["project_id"], "shot_list": plan["shot_list"]}, indent=2, ensure_ascii=False),
+                        json.dumps(build_qc_report(plan), indent=2, ensure_ascii=False),
+                    )
+
+                def _on_va_sync(plan, dry):
+                    if not plan:
+                        return json.dumps({"ok": False, "error": "Chưa sinh kế hoạch 4 giai đoạn."}, indent=2, ensure_ascii=False)
+                    res = sync_video_agency_artifacts(plan, dry_run=dry)
+                    return json.dumps(res, indent=2, ensure_ascii=False)
+
+                def _on_va_n8n(plan, n8n_url, dry):
+                    if not plan:
+                        return json.dumps({"ok": False, "error": "Chưa sinh kế hoạch 4 giai đoạn."}, indent=2, ensure_ascii=False)
+                    res = dispatch_to_n8n_video_pipeline(plan, webhook_url=n8n_url, dry_run=dry)
+                    return json.dumps(res, indent=2, ensure_ascii=False)
+
+                va_duration.change(_on_va_budget, [va_duration, va_wps], [va_budget_md])
+                va_wps.change(_on_va_budget, [va_duration, va_wps], [va_budget_md])
+                btn_va_generate.click(
+                    _on_va_generate,
+                    [va_idea, va_ratio, va_duration, va_wps, va_vo_provider, va_vid_provider, va_audience, va_cta, va_affiliate, cfg_root],
+                    [state_video_plan, va_status_md, va_script_table, va_script_md, va_shot_list_json, va_qc_json],
+                )
+                btn_va_sync_drive.click(_on_va_sync, [state_video_plan, va_dry_run], [va_action_out])
+                btn_va_send_n8n.click(_on_va_n8n, [state_video_plan, cfg_n8n, va_dry_run], [va_action_out])
+
     return demo
 
 
